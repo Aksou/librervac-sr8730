@@ -20,7 +20,10 @@ toute la série). Photos dans [`photos/`](photos/).
 | `10-wifi-test-jtag.jpg` | Gros plan : pads **WIFI TEST** (2×4, flèche = pin 1) et **JTAG** (2×5) |
 | `11-jtag-usb-condensateurs.jpg` | JTAG (2×5) + USB (4 pads en ligne) + condensateurs 100 µF 16 V |
 | `12-carte-boutons-dessus-camera.jpg` | Carte du panneau supérieur (désossée) : boutons, afficheur, **module caméra**, port USB |
-| `13-carte-mere-desossee.jpg` | Carte mère complètement retirée, face composants (JTAG 2×5 visible, PIC32 au centre) |
+| `13-carte-mere-desossee.jpg` | Carte mère complètement retirée, face composants (petit JTAG 2×5 visible, PIC32 au centre) |
+| `14-jtag-2x8-vers-tcc8300.jpg` | **JTAG 2×8 (16 pads)** dont les pistes mènent au **TCC8300** (gros BGA « Telechips TCC8300 VS ») — vrai JTAG du SoC Linux |
+| `15-dos-tcc8300-tp12-26.jpg` | Face soudures : TCC8300, test points TP12–TP26, R159/R160, C89/C94, IC23/IC25 |
+| `16-dos-tp100-247-cruzcore-gyro.jpg` | Face soudures : rangées TP100–TP111 et TP200–TP247, composant **CruizCore R1050K** (gyroscope, pas une caméra) |
 
 ## Procédure de démontage (validée sur l'appareil)
 
@@ -47,7 +50,8 @@ toute la série). Photos dans [`photos/`](photos/).
 | Compartiment batterie | connecteur 4 broches type **HXH/Molex** | **Alimentation batterie** 14,4 V + sonde température (thermistance). Aucun signal de données. | Ne rien y brancher d'autre que la batterie |
 | Compartiment batterie | connecteur **10 broches** | Liaison interne **carte mère ↔ carte boutons du dessus** (le port USB du haut y est routé) | Point d'accès au même UART une fois ouvert |
 | Carte mère | pads **« WIFI » / « WIFI TEST »** (empreinte 1×9 constatée physiquement ; pads de test 2×4 visibles en photo 10) | Connecteur d'origine pour **carte Linux/WiFi optionnelle** (`PIN_LEGACY_LINUX_BOARD_*`, `pinout.h:211-217`, RA9/RB9). Liaison ~**550400 bauds** (wiki LibreRVAC) | **Branchement prévu pour l'ESP32 co-processeur WiFi** (piste A du plan) |
-| Carte mère | pads **« JTAG »** (empreinte 2×8 constatée physiquement ; 2×5/2×6 visibles en photos) | **En réalité ICSP** — documenté par LibreRVAC : *« ICSP port is falsely marked as JTAG »*. Relié à PGC2/PGD2 (`ICESEL = ICS_PGx2`, `main.c:48`) | **Flash du firmware** avec PICkit/ICD |
+| Carte mère, près du TCC8300 | pads **« JTAG » 2×8 (16 pads)** — photo 14 | **Vrai JTAG/EJTAG du TCC8300** (SoC ARM926EJ-S) | Hack du Linux embarqué (dump flash/RAM, boot custom) — piste exploratoire |
+| Carte mère, près du PIC32 | pads **« JTAG » 2×5/2×6** — photos 9–11, 13 | **En réalité ICSP** du PIC32 — documenté par LibreRVAC : *« ICSP port is falsely marked as JTAG »*. Relié à PGC2/PGD2 (`ICESEL = ICS_PGx2`, `main.c:48`) | **Flash du firmware** avec PICkit/ICD |
 | Carte mère | pads **« USB »** (4 pads en ligne) | UART VCC/RX/TX/GND du port USB du dessus | Alternative au port du dessus pour CORD |
 
 Notes :
@@ -56,11 +60,21 @@ Notes :
 - **Ne jamais appliquer de 5 V** sur les entrées du PIC32 (logique 3,3 V).
 - Ne pas brancher de câble USB standard dans les ports « USB » : ce sont des UART.
 
+## Puces identifiées (documentées ou non)
+
+| Puce | Rôle | Documentation publique |
+|---|---|---|
+| **PIC32MX360F256L** (QFP) | MCU temps réel (moteurs, capteurs, sécurité) | ✅ Totale : LibreRVAC + ce dépôt |
+| **Telechips TCC8300** (BGA, « VS 00AX-1NR-P0 ») | SoC ARM926EJ-S, Linux embarqué = « carte Linux » : navigation/caméra/cartographie haut niveau. **Pas de WiFi intégré** (Telechips vend le WiFi en module séparé TCMxxxx sur SDIO/USB). Dialogue avec le PIC32 via le connecteur « WIFI » (CORD, ~550400 bauds) | ❌ Identifié mais jamais hacké (wiki LibreRVAC : « decided not to use it »). Datasheets TCC83xx sous NDA. Port JTAG 2×8 = point d'entrée (photo 14) |
+| **CruizCore R1050K** (Microinfinity) | **Gyroscope numérique** (pas une caméra), liaison série UART, trames `%CruizCore R1K...`. Correspond à `PIN_ACCELGYRO_POWER` dans `pinout.h` | ✅ Manuel public (Microinfinity). À intégrer côté PIC32 (odométrie inertielle, phase 2 du plan) |
+| Caméra (panneau supérieur) | Module caméra séparé | ❌ Non documenté |
+
 ## Prochaines étapes matérielles
 
 1. **Repérage au multimètre** des pads WIFI (VCC/GND/RX/TX) et JTAG (MCLR/VDD/VSS/PGD2/PGC2).
-2. **Flash** : souder un header sur les pads JTAG(=ICSP), PICkit 3/4, flasher
-   `dist/firmware.hex` après `make test` vert (règle du projet).
+2. **Flash** : souder un header sur le **petit** port « JTAG » 2×5 (= ICSP du
+   PIC32, photos 9–11), PICkit 3/4, flasher `dist/firmware.hex` après `make test`
+   vert (règle du projet). Ne pas confondre avec le JTAG 2×8 du TCC8300.
 3. **WiFi** : ESP32 en UART 3,3 V sur les pads WIFI (RX↔TX croisés, GND commun),
    protocole CORD côté ESP32 (voir `docs/plan.md` §1.2, piste A recommandée).
 
