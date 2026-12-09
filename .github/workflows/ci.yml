@@ -49,11 +49,11 @@ jobs:
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
-          version: '4.60'
+          version: '4.45'
           install-dir: '/opt/microchip'
 
       - name: Build firmware
-        run: make XC32_DIR=/opt/microchip/xc32/v4.60
+        run: make XC32_DIR=/opt/microchip/xc32/v4.45
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
@@ -79,11 +79,11 @@ jobs:
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
-          version: '4.60'
+          version: '4.45'
           install-dir: '/opt/microchip'
 
       - name: Package firmware
-        run: make package XC32_DIR=/opt/microchip/xc32/v4.60
+        run: make package XC32_DIR=/opt/microchip/xc32/v4.45
 
       - name: Upload package
         uses: actions/upload-artifact@v4
