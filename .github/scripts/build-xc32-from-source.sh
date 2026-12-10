@@ -31,10 +31,10 @@ fi
 rm -rf /tmp/xc32src && mkdir -p /tmp/xc32src
 unzip -q /tmp/xc32-src.zip -d /tmp/xc32src
 cd /tmp/xc32src
-# selon le zip, les fichiers sont à la racine ou dans un unique sous-dossier
-if [ ! -d pic32m-source ] && [ -n "$(ls -d */ 2>/dev/null)" ]; then cd */; fi
-[ -d pic32m-source ] || { echo "ERROR: pic32m-source introuvable"; ls -la; exit 1; }
+# selon le zip, les tarballs sont à la racine ou dans un unique sous-dossier
+if [ ! -f pic32m-gcc-binutils.tar.bz2 ] && [ -n "$(ls -d */ 2>/dev/null)" ]; then cd */; fi
 for f in *.tar.bz2; do tar -xjf "$f"; done
+[ -d pic32m-source ] || { echo "ERROR: pic32m-source introuvable"; ls -la; exit 1; }
 
 cd pic32m-source
 mkdir -p build && cd build
