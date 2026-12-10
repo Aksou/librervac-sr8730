@@ -40,7 +40,7 @@ cd pic32m-source
 mkdir -p build && cd build
 ../gcc/configure --target=pic32m-elf --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
-  --disable-libstdcxx-pch --with-newlib --without-headers=no
+  --disable-libstdcxx-pch --with-newlib
 make -j"$(nproc)"
 sudo make install
 
