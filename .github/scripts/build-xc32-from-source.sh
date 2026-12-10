@@ -38,15 +38,16 @@ for f in *.tar.bz2; do tar -xjf "$f"; done
 
 cd pic32m-source
 mkdir -p build && cd build
-../gcc/configure --target=pic32m-elf --prefix="$PREFIX" \
+# Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
+# ElectricRCAircraftGuy/Microchip_XC32_Compiler).
+../gcc/configure --target=pic32mx --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib
 make -j"$(nproc)"
 sudo make install
 
-# The from-source toolchain ships pic32m-elf-* binaries; expose the XC32 names
-# expected by the Makefile (xc32-gcc, xc32-bin2hex).
-sudo ln -sf "$PREFIX/bin/pic32m-elf-gcc" "$PREFIX/bin/xc32-gcc"
-sudo ln -sf "$PREFIX/bin/pic32m-elf-bin2hex" "$PREFIX/bin/xc32-bin2hex"
+# Expose les noms attendus par le Makefile (xc32-gcc, xc32-bin2hex).
+sudo ln -sf "$PREFIX/bin/pic32m-gcc" "$PREFIX/bin/xc32-gcc"
+sudo ln -sf "$PREFIX/bin/pic32m-bin2hex" "$PREFIX/bin/xc32-bin2hex"
 
 "$PREFIX/bin/xc32-gcc" --version
