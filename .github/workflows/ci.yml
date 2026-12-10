@@ -102,6 +102,19 @@ jobs:
         run: |
           if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
 
+      # Fallback ultime : compiler XC32 v4.45 depuis les sources GPL
+      # (xc32-v4.45-src.zip, overridable via la variable XC32_SRC_URL).
+      - name: Build XC32 v4.45 from GPL source (fallback)
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        timeout-minutes: 90
+        continue-on-error: true
+        run: bash .github/scripts/build-xc32-from-source.sh
+
+      - name: Re-check XC32 after source build
+        id: xc32check3
+        run: |
+          if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
       # Solution 3 (miroir auto-hébergé) : si la variable de dépôt
       # XC32_INSTALLER_URL est renseignée, on installe depuis cette URL
       # au lieu du serveur Microchip (403 actuel).
@@ -113,7 +126,7 @@ jobs:
           sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
 
       - name: Setup XC32 compiler
-        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        if: steps.xc32check3.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
@@ -169,6 +182,19 @@ jobs:
         run: |
           if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
 
+      # Fallback ultime : compiler XC32 v4.45 depuis les sources GPL
+      # (xc32-v4.45-src.zip, overridable via la variable XC32_SRC_URL).
+      - name: Build XC32 v4.45 from GPL source (fallback)
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        timeout-minutes: 90
+        continue-on-error: true
+        run: bash .github/scripts/build-xc32-from-source.sh
+
+      - name: Re-check XC32 after source build
+        id: xc32check3
+        run: |
+          if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
       - name: Install XC32 from self-hosted installer
         if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL != ''
         run: |
@@ -177,7 +203,7 @@ jobs:
           sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
 
       - name: Setup XC32 compiler
-        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        if: steps.xc32check3.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'

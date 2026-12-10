@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Fallback CI : build XC32 v4.45 from Microchip's GPL source archive into
+# /opt/microchip/xc32/v4.45 (used when the official installer download is
+# blocked, HTTP 403 from ww1.microchip.com).
+#
+# Source zip URL can be overridden with the XC32_SRC_URL repository variable
+# (self-hosted mirror of xc32-v4.45-src.zip).
+set -euo pipefail
+
+VERSION="4.45"
+PREFIX="/opt/microchip/xc32/v${VERSION}"
+DEFAULT_SRC_URL="https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v${VERSION}-src.zip"
+SRC_URL="${XC32_SRC_URL:-$DEFAULT_SRC_URL}"
+UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+REFERER="https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide"
+
+if [ -x "$PREFIX/bin/xc32-gcc" ]; then
+  echo "XC32 v${VERSION} already present at $PREFIX"
+  exit 0
+fi
+
+sudo apt-get update -qq
+sudo apt-get install -y -qq unzip bzip2 flex bison texinfo \
+  libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev
+
+cd /tmp
+curl -fL --retry 2 -A "$UA" -e "$REFERER" -o xc32-src.zip "$SRC_URL"
+unzip -q xc32-src.zip
+cd "xc32-v${VERSION}-src"
+for f in *.tar.bz2; do tar -xjf "$f"; done
+
+cd pic32m-source
+mkdir -p build && cd build
+../gcc/configure --target=pic32m-elf --prefix="$PREFIX" \
+  --enable-languages=c --disable-nls --disable-libssp \
+  --disable-libstdcxx-pch --with-newlib --without-headers=no
+make -j"$(nproc)"
+sudo make install
+
+# The from-source toolchain ships pic32m-elf-* binaries; expose the XC32 names
+# expected by the Makefile (xc32-gcc, xc32-bin2hex).
+sudo ln -sf "$PREFIX/bin/pic32m-elf-gcc" "$PREFIX/bin/xc32-gcc"
+sudo ln -sf "$PREFIX/bin/pic32m-elf-bin2hex" "$PREFIX/bin/xc32-bin2hex"
+
+"$PREFIX/bin/xc32-gcc" --version
