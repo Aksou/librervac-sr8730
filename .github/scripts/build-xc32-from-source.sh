@@ -25,8 +25,9 @@ sudo apt-get install -y -qq unzip bzip2 flex bison texinfo \
 
 cd /tmp
 curl -fL --retry 2 -A "$UA" -e "$REFERER" -o xc32-src.zip "$SRC_URL"
-unzip -q xc32-src.zip
-cd "xc32-v${VERSION}-src"
+rm -rf /tmp/xc32src && mkdir -p /tmp/xc32src
+unzip -q xc32-src.zip -d /tmp/xc32src
+cd /tmp/xc32src/*/   # unique top-level dir created by the zip
 for f in *.tar.bz2; do tar -xjf "$f"; done
 
 cd pic32m-source
