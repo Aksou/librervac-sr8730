@@ -42,13 +42,15 @@ mkdir -p build && cd build
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
 # gcc/gcc/config/pic32m/mchp.h (macro normalement injecté par le build Microchip).
-export CFLAGS="-D_XC32_VERSION_=4450 -O2"
-../gcc/configure --target=pic32mx --program-prefix=pic32m- --prefix="$PREFIX" \
+# Flags exigés par le port Microchip du gcc (cf. guide communautaire
+# ElectricRCAircraftGuy/Microchip_XC32_Compiler) : macros de version/licence,
+# cible PIC32MX, et -I../mchp pour smartio_suffix.h.
+export CFLAGS="-DSKIP_LICENSE_MANAGER=1 -D_XC32_VERSION_=4450 -DTARGET_MCHP_PIC32MX -I$PWD/../mchp -O2"
+export CXXFLAGS="$CFLAGS"
+../gcc/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
+  --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib
-# _XC32_VERSION_ est lu par gcc/gcc/config/pic32m/mchp.h mais n'est défini nulle
-# part dans les sources GPL : on l'injecte en tête du header.
-sed -i '1i #define _XC32_VERSION_ 4450' ../gcc/gcc/config/pic32m/mchp.h
 make -j"$(nproc)"
 sudo make install
 
