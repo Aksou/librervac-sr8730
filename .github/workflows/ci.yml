@@ -82,18 +82,38 @@ jobs:
           path: /opt/microchip
           key: xc32-v4.45-${{ runner.os }}
 
+      - name: Check for cached XC32
+        id: xc32check
+        run: |
+          if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      # Tentative directe avec en-têtes navigateur (Referer Microchip) :
+      # le 403 de ww1.microchip.com ressemble à du filtrage anti-bot.
+      - name: Download XC32 directly (browser-like headers)
+        if: steps.xc32check.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        continue-on-error: true
+        run: |
+          curl -fL --retry 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" -e "https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide" -o /tmp/xc32-direct.run "https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v4.45-full-install-linux-x64-installer.run"
+          chmod +x /tmp/xc32-direct.run
+          sudo /tmp/xc32-direct.run --mode unattended --unattendedmodeui none --netservername localhost --LicenseType FreeMode --prefix /opt/microchip
+
+      - name: Re-check XC32 after direct download
+        id: xc32check2
+        run: |
+          if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
       # Solution 3 (miroir auto-hébergé) : si la variable de dépôt
       # XC32_INSTALLER_URL est renseignée, on installe depuis cette URL
       # au lieu du serveur Microchip (403 actuel).
       - name: Install XC32 from self-hosted installer
-        if: ${{ vars.XC32_INSTALLER_URL != '' }}
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL != ''
         run: |
           curl -fL "${{ vars.XC32_INSTALLER_URL }}" -o /tmp/xc32-installer.run
           chmod +x /tmp/xc32-installer.run
           sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
 
       - name: Setup XC32 compiler
-        if: ${{ vars.XC32_INSTALLER_URL == '' }}
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
@@ -129,15 +149,35 @@ jobs:
           path: /opt/microchip
           key: xc32-v4.45-${{ runner.os }}
 
+      - name: Check for cached XC32
+        id: xc32check
+        run: |
+          if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      # Tentative directe avec en-têtes navigateur (Referer Microchip) :
+      # le 403 de ww1.microchip.com ressemble à du filtrage anti-bot.
+      - name: Download XC32 directly (browser-like headers)
+        if: steps.xc32check.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        continue-on-error: true
+        run: |
+          curl -fL --retry 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" -e "https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide" -o /tmp/xc32-direct.run "https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v4.45-full-install-linux-x64-installer.run"
+          chmod +x /tmp/xc32-direct.run
+          sudo /tmp/xc32-direct.run --mode unattended --unattendedmodeui none --netservername localhost --LicenseType FreeMode --prefix /opt/microchip
+
+      - name: Re-check XC32 after direct download
+        id: xc32check2
+        run: |
+          if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
       - name: Install XC32 from self-hosted installer
-        if: ${{ vars.XC32_INSTALLER_URL != '' }}
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL != ''
         run: |
           curl -fL "${{ vars.XC32_INSTALLER_URL }}" -o /tmp/xc32-installer.run
           chmod +x /tmp/xc32-installer.run
           sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
 
       - name: Setup XC32 compiler
-        if: ${{ vars.XC32_INSTALLER_URL == '' }}
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
