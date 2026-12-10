@@ -7,6 +7,33 @@ on:
 
 jobs:
   # -------------------------------------------------------------------------
+  # Filtre de chemins : le build XC32 (téléchargement Microchip) ne tourne
+  # que si du code ou le workflow change — une PR docs/** est skippée.
+  # -------------------------------------------------------------------------
+  filters:
+    name: Changed-paths filter
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - '**.c'
+              - '**.h'
+              - 'Makefile'
+              - 'cordlib/**'
+              - 'jsmn/**'
+              - 'pic32libs/**'
+              - 'tests/**'
+              - '.github/workflows/**'
+
+  # -------------------------------------------------------------------------
   # Lint : analyse statique du code (firmware + cordlib + tests)
   # -------------------------------------------------------------------------
   lint:
@@ -42,8 +69,18 @@ jobs:
   build:
     name: Build firmware (XC32)
     runs-on: ubuntu-latest
+    needs: filters
+    if: github.event_name == 'push' || needs.filters.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
+
+      # Cache du toolchain : une fois téléchargé avec succès, plus besoin du
+      # serveur Microchip (contourne les 403 intermittents de ww1.microchip.com)
+      - name: Cache XC32 toolchain
+        uses: actions/cache@v4
+        with:
+          path: /opt/microchip
+          key: xc32-v4.45-${{ runner.os }}
 
       - name: Setup XC32 compiler
         uses: usimd/setup-xc-action@v1
@@ -74,6 +111,12 @@ jobs:
     needs: build
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache XC32 toolchain
+        uses: actions/cache@v4
+        with:
+          path: /opt/microchip
+          key: xc32-v4.45-${{ runner.os }}
 
       - name: Setup XC32 compiler
         uses: usimd/setup-xc-action@v1
