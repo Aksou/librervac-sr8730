@@ -46,6 +46,9 @@ export CFLAGS="-D_XC32_VERSION_=4450 -O2"
 ../gcc/configure --target=pic32mx --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib
+# _XC32_VERSION_ est lu par gcc/gcc/config/pic32m/mchp.h mais n'est défini nulle
+# part dans les sources GPL : on l'injecte en tête du header.
+sed -i '1i #define _XC32_VERSION_ 4450' ../gcc/gcc/config/pic32m/mchp.h
 make -j"$(nproc)"
 sudo make install
 
