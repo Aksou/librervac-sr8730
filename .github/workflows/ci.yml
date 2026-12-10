@@ -102,8 +102,17 @@ jobs:
         run: |
           if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
 
+      # Cache du zip source (évite de retélécharger ~100 Mo à chaque run)
+      - name: Cache XC32 source zip
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        uses: actions/cache@v4
+        with:
+          path: /tmp/xc32-src.zip
+          key: xc32-v${{ vars.XC32_VERSION || '4.45' }}-src-zip
+
       # Fallback ultime : compiler XC32 v4.45 depuis les sources GPL
       # (xc32-v4.45-src.zip, overridable via la variable XC32_SRC_URL).
+      # Le toolchain résultant est mis en cache par le step "Cache XC32 toolchain".
       - name: Build XC32 v4.45 from GPL source (fallback)
         if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         timeout-minutes: 90
@@ -182,8 +191,17 @@ jobs:
         run: |
           if [ -x /opt/microchip/xc32/v4.45/bin/xc32-gcc ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
 
+      # Cache du zip source (évite de retélécharger ~100 Mo à chaque run)
+      - name: Cache XC32 source zip
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        uses: actions/cache@v4
+        with:
+          path: /tmp/xc32-src.zip
+          key: xc32-v${{ vars.XC32_VERSION || '4.45' }}-src-zip
+
       # Fallback ultime : compiler XC32 v4.45 depuis les sources GPL
       # (xc32-v4.45-src.zip, overridable via la variable XC32_SRC_URL).
+      # Le toolchain résultant est mis en cache par le step "Cache XC32 toolchain".
       - name: Build XC32 v4.45 from GPL source (fallback)
         if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         timeout-minutes: 90

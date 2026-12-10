@@ -24,10 +24,16 @@ sudo apt-get install -y -qq unzip bzip2 flex bison texinfo \
   libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev
 
 cd /tmp
-curl -fL --retry 2 -A "$UA" -e "$REFERER" -o xc32-src.zip "$SRC_URL"
+# /tmp/xc32-src.zip peut venir du cache actions/cache : ne retélécharger que s'il manque
+if [ ! -s /tmp/xc32-src.zip ]; then
+  curl -fL --retry 2 -A "$UA" -e "$REFERER" -o /tmp/xc32-src.zip "$SRC_URL"
+fi
 rm -rf /tmp/xc32src && mkdir -p /tmp/xc32src
-unzip -q xc32-src.zip -d /tmp/xc32src
-cd /tmp/xc32src/*/   # unique top-level dir created by the zip
+unzip -q /tmp/xc32-src.zip -d /tmp/xc32src
+cd /tmp/xc32src
+# selon le zip, les fichiers sont à la racine ou dans un unique sous-dossier
+if [ ! -d pic32m-source ] && [ -n "$(ls -d */ 2>/dev/null)" ]; then cd */; fi
+[ -d pic32m-source ] || { echo "ERROR: pic32m-source introuvable"; ls -la; exit 1; }
 for f in *.tar.bz2; do tar -xjf "$f"; done
 
 cd pic32m-source
