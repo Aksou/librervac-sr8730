@@ -36,10 +36,13 @@ if [ ! -f pic32m-gcc-binutils.tar.bz2 ] && [ -n "$(ls -d */ 2>/dev/null)" ]; the
 for f in *.tar.bz2; do tar -xjf "$f"; done
 [ -d pic32m-source ] || { echo "ERROR: pic32m-source introuvable"; ls -la; exit 1; }
 
+sudo mkdir -p "$PREFIX"
 cd pic32m-source
 mkdir -p build && cd build
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
-# ElectricRCAircraftGuy/Microchip_XC32_Compiler).
+# ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
+# gcc/gcc/config/pic32m/mchp.h (macro normalement injecté par le build Microchip).
+export CFLAGS="-D_XC32_VERSION_=4450 -O2"
 ../gcc/configure --target=pic32mx --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib
