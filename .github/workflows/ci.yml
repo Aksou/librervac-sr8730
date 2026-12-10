@@ -82,7 +82,18 @@ jobs:
           path: /opt/microchip
           key: xc32-v4.45-${{ runner.os }}
 
+      # Solution 3 (miroir auto-hébergé) : si la variable de dépôt
+      # XC32_INSTALLER_URL est renseignée, on installe depuis cette URL
+      # au lieu du serveur Microchip (403 actuel).
+      - name: Install XC32 from self-hosted installer
+        if: ${{ vars.XC32_INSTALLER_URL != '' }}
+        run: |
+          curl -fL "${{ vars.XC32_INSTALLER_URL }}" -o /tmp/xc32-installer.run
+          chmod +x /tmp/xc32-installer.run
+          sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
+
       - name: Setup XC32 compiler
+        if: ${{ vars.XC32_INSTALLER_URL == '' }}
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
@@ -118,7 +129,15 @@ jobs:
           path: /opt/microchip
           key: xc32-v4.45-${{ runner.os }}
 
+      - name: Install XC32 from self-hosted installer
+        if: ${{ vars.XC32_INSTALLER_URL != '' }}
+        run: |
+          curl -fL "${{ vars.XC32_INSTALLER_URL }}" -o /tmp/xc32-installer.run
+          chmod +x /tmp/xc32-installer.run
+          sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
+
       - name: Setup XC32 compiler
+        if: ${{ vars.XC32_INSTALLER_URL == '' }}
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
