@@ -151,8 +151,18 @@ jobs:
           done
           find "$PACK" -type f | head
 
+      # .a plib minimal : on exclut system.o (ses relocations overflow sous
+      # binutils 2.41 / XC32 v6) ; plib_shim.c fournit les fonctions SYSTEM*.
+      - name: Make minimal plib archive (without system.o)
+        run: |
+          rm -rf /tmp/plibmin && mkdir -p /tmp/plibmin && cd /tmp/plibmin
+          ar x "$GITHUB_WORKSPACE/pic32libs/libmchp_peripheral_32MX360F256L.a"
+          rm -f system.o
+          ar rcs /tmp/plibmin/libmchp_min.a *.o
+          ls *.o | head
+
       - name: Build firmware
-        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" NO_PLIB=1
+        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" PLIB_LIB=/tmp/plibmin/libmchp_min.a
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
