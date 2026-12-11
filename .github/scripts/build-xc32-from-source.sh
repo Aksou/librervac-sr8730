@@ -50,7 +50,7 @@ export CXXFLAGS="$CFLAGS"
 ../gcc/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
-  --disable-libstdcxx-pch --with-newlib
+  --disable-libstdcxx-pch --with-newlib --with-sysroot="$PREFIX/pic32mx" --without-headers
 make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"'
 sudo make install
 
