@@ -63,8 +63,8 @@ mkdir -p build-binutils && cd build-binutils
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --disable-nls --disable-werror --disable-gdb --disable-sim --disable-gprof \
   --with-system-readline \
-  CFLAGS='-O2 -std=gnu89 -DTARGET_IS_PIC32MX -DTARGET_MCHP_PIC32MX -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=return-mismatch -Wno-error=incompatible-pointer-types' \
-  CXXFLAGS='-O2 -DTARGET_IS_PIC32MX -DTARGET_MCHP_PIC32MX -Wno-error=implicit-function-declaration'
+  CFLAGS='-O2 -std=gnu89 -D_BUILD_MCHP_ -D_BUILD_C32_ -DTARGET_IS_PIC32MX -DTARGET_MCHP_PIC32MX -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=return-mismatch -Wno-error=incompatible-pointer-types' \
+  CXXFLAGS='-O2 -D_BUILD_MCHP_ -D_BUILD_C32_ -DTARGET_IS_PIC32MX -DTARGET_MCHP_PIC32MX -Wno-error=implicit-function-declaration'
 make -j"$(nproc)"
 sudo make install
 for t in as ld ar ranlib nm strip objcopy objdump readelf; do
