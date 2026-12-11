@@ -21,7 +21,7 @@ fi
 
 sudo apt-get update -qq
 sudo apt-get install -y -qq unzip bzip2 flex bison texinfo \
-  libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev
+  libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev libreadline-dev
 
 cd /tmp
 # /tmp/xc32-src.zip peut venir du cache actions/cache : ne retélécharger que s'il manque
@@ -62,6 +62,7 @@ mkdir -p build-binutils && cd build-binutils
 ../binutils/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --disable-nls --disable-werror --disable-gdb --disable-sim --disable-gprof \
+  --with-system-readline \
   CFLAGS='-O2 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion' \
   CXXFLAGS='-O2 -Wno-error=implicit-function-declaration'
 make -j"$(nproc)"
