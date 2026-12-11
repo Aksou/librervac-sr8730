@@ -19,10 +19,14 @@ fi
 rm -rf /tmp/mpide && mkdir -p /tmp/mpide
 tar -xzf /tmp/mpide-0150.tgz -C /tmp/mpide
 
-# Sources plib : hardware/pic32/compiler/pic32-tools/pic32-libs/peripheral/*/src/*.c
-PLIBSRC=$(find /tmp/mpide -type d -path "*pic32-libs/peripheral" | head -1)
-[ -n "$PLIBSRC" ] || { echo "plib sources not found in MPIDE tgz"; exit 1; }
-PLIBINC=$(find /tmp/mpide -type d -path "*pic32-libs/include" | head -1)
+# Sources plib dans le tgz MPIDE (arborescence pic32-tools/pic32mx ou pic32-libs)
+PLIBSRC=$(find /tmp/mpide -type d -name peripheral | head -1)
+if [ -z "$PLIBSRC" ]; then
+  echo "DEBUG: contenu pic32-tools:"; find /tmp/mpide -type d -name "pic32-tools" -exec ls -la {}/ \; 2>/dev/null | head -20
+  echo "plib sources not found in MPIDE tgz"; exit 1
+fi
+find "$PLIBSRC" -name "*.c" | head -5
+PLIBINC=$(find /tmp/mpide -type d -path "*pic32mx/include" | head -1)
 
 mkdir -p build/plib/obj
 CFLAGS="-G0 -g -O1 -fgnu89-inline -mno-float -fno-pic -mno-abicalls -mprocessor=$DEVICE -mdfp=$DFP_PACK -Ipic32libs -Ipic32libs/peripheral -Ipic32libs/proc -I$PLIBINC -I$PLIBSRC"
