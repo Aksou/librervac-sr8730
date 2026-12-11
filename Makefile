@@ -33,7 +33,7 @@ PLIB_DIR    ?= pic32libs
 DFP_DIR     ?= /opt/packs
 DFP_PACK    := $(DFP_DIR)/pack
 LINKER_SCRIPT := $(shell find $(DFP_DIR) -name "p$(DEVICE).ld" 2>/dev/null | head -1)
-TARGET_CFLAGS := -G1024 -g -O1 -fgnu89-inline -mno-float -fno-pic -mno-abicalls -Wall \
+TARGET_CFLAGS := -G0 -g -O1 -fgnu89-inline -mno-float -fno-pic -mno-abicalls -Wall \
                  -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -I. -Icordlib -Ijsmn \
                  -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc
 TARGET_LDFLAGS := -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -fno-pic -mno-abicalls -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc -Wl,--defsym=__MPLAB_BUILD=1,--script="$(LINKER_SCRIPT)",-Map=dist/firmware.map,--report-mem
