@@ -36,7 +36,7 @@ LINKER_SCRIPT := $(shell find $(DFP_DIR) -name "p$(DEVICE).ld" 2>/dev/null | hea
 TARGET_CFLAGS := -G1024 -g -O1 -fgnu89-inline -mno-float -Wall \
                  -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -I. -Icordlib -Ijsmn \
                  -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc
-TARGET_LDFLAGS := -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -Wl,--defsym=__MPLAB_BUILD=1,--script="$(LINKER_SCRIPT)",-Map=dist/firmware.map,--report-mem
+TARGET_LDFLAGS := -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc -Wl,--defsym=__MPLAB_BUILD=1,--script="$(LINKER_SCRIPT)",-Map=dist/firmware.map,--report-mem
 PLIB_LIB    := $(PLIB_DIR)/libmchp_peripheral_$(DEVICE).a
 
 # Sources : tout le .c du dépôt racine + cordlib + jsmn
