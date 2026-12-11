@@ -45,6 +45,17 @@ MCHP_DIR="$PWD/gcc/gcc/config/pic32m"
 # on fournit un header vide là où il est inclus.
 touch "$MCHP_DIR/host-lm.h" "$PWD/gcc/gcc/host-lm.h"
 sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp" "$PWD/gcc/gcc/config.gcc"
+# Symboles du license manager / smart-io proprietary (absents du zip GPL) :
+# stubs no-op ajout\u00e9s \u00e0 mchp.c (compil\u00e9 dans libbackend.a, li\u00e9 dans cc1/lto1).
+cat >> "$MCHP_DIR/mchp.c" <<'EOF'
+
+/* GPL source build: stubs for proprietary license-manager / smart-io symbols. */
+const smartio_suffix *get_suffix_info (void) { return 0; }
+extern const uint32_t valid_suffixes = 0;
+void mchp_subtarget_override_options_license (void) { }
+void mchp_override_options_after_change (void) { }
+int pic32_licensed_xccov_p (void) { return 0; }
+EOF
 mkdir -p build && cd build
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
