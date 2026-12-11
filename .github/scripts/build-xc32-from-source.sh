@@ -45,13 +45,6 @@ MCHP_DIR="$PWD/gcc/gcc/config/pic32m"
 # on fournit un header vide là où il est inclus.
 touch "$MCHP_DIR/host-lm.h" "$PWD/gcc/gcc/host-lm.h"
 sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp"
-cat >> "$MCHP_DIR/mchp.c" <<'STUB'
-
-/* stubs license manager (absent du zip GPL) */
-int sio_suffix_bit;
-int num_suffixes;
-char sio_map_char;
-STUB
 mkdir -p build && cd build
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
@@ -60,12 +53,13 @@ mkdir -p build && cd build
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler) : macros de version/licence,
 # cible PIC32MX, et -I../mchp pour smartio_suffix.h.
 export CFLAGS='-DSKIP_LICENSE_MANAGER=1 -D_XC32_VERSION_=4450 -DTARGET_MCHP_PIC32MX -I'"$PWD/../mchp"' -O2'
-export CXXFLAGS="$CFLAGS"
+export CXXFLAGS="$CFLAGS -fpermissive"
 ../gcc/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib --with-sysroot="$PREFIX/pic32mx" --without-headers
-make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' SKIP_LICENSE_MANAGER=1
+make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' \
+  LDFLAGS='-Wl,--defsym=sio_suffix_bit=0 -Wl,--defsym=num_suffixes=0 -Wl,--defsym=sio_map_char=0' SKIP_LICENSE_MANAGER=1'"/usr/include"' SKIP_LICENSE_MANAGER=1
 sudo make install
 
 # Expose les noms attendus par le Makefile (xc32-gcc, xc32-bin2hex).
