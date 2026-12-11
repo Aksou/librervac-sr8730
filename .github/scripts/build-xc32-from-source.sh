@@ -56,7 +56,20 @@ void mchp_subtarget_override_options_license (void) { }
 void mchp_override_options_after_change (void) { }
 int pic32_licensed_xccov_p (void) { return 0; }
 EOF
-mkdir -p build && cd build
+# --- binutils cible d'abord : gcc a besoin de pic32mx-as / pic32mx-ld pour
+# compiler et linker les programmes cibles (configure de libgcc, etc.).
+mkdir -p build-binutils && cd build-binutils
+../binutils/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
+  --program-prefix=pic32m- --prefix="$PREFIX" \
+  --disable-nls --disable-werror --disable-gdb --disable-sim --disable-gprof \
+  CFLAGS='-O2' CXXFLAGS='-O2'
+make -j"$(nproc)"
+sudo make install
+for t in as ld ar ranlib nm strip objcopy objdump readelf; do
+  sudo ln -sf "$PREFIX/bin/pic32m-$t" "$PREFIX/bin/pic32mx-$t"
+done
+export PATH="$PREFIX/bin:$PATH"
+cd ../build 2>/dev/null || { mkdir -p ../build && cd ../build; }
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
 # gcc/gcc/config/pic32m/mchp.h (macro normalement injecté par le build Microchip).
