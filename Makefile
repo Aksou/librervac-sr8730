@@ -37,7 +37,7 @@ TARGET_CFLAGS := -G0 -g -O1 -fgnu89-inline -mno-float -fno-pic -mno-abicalls -Wa
                  -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -I. -Icordlib -Ijsmn \
                  -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc
 TARGET_LDFLAGS := -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -fno-pic -mno-abicalls -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc -Wl,--defsym=__MPLAB_BUILD=1,--script="$(LINKER_SCRIPT)",-Map=dist/firmware.map,--report-mem
-PLIB_LIB    := $(PLIB_DIR)/libmchp_peripheral_$(DEVICE).a
+PLIB_LIB    := $(if $(NO_PLIB),,pic32libs/libmchp_peripheral_$(DEVICE).a)
 
 # Sources : tout le .c du dépôt racine + cordlib + jsmn
 SRCS_TARGET := $(wildcard *.c) $(wildcard cordlib/*.c) jsmn/jsmn.c
