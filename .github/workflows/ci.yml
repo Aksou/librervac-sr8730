@@ -138,12 +138,13 @@ jobs:
         run: |
           PACK="$DFP_DIR/pack"
           BASE="https://raw.githubusercontent.com/Microchip-MPLAB-Harmony/dev_packs/master/Microchip/PIC32MX_DFP/1.5.259"
-          mkdir -p "$PACK/atdf" "$PACK/xc32/32MX360F256L"
+          mkdir -p "$PACK/atdf" "$PACK/xc32/32MX360F256L" "$PACK/xc32/device_files"
           curl -fL --retry 2 -o "$PACK/Microchip.PIC32MX_DFP.pdsc" "$BASE/Microchip.PIC32MX_DFP.pdsc"
           curl -fL --retry 2 -o "$PACK/atdf/PIC32MX360F256L.atdf" "$BASE/atdf/PIC32MX360F256L.atdf"
           for f in p32MX360F256L.ld procdefs.ld p32MX360F256L_pic.ld; do
             curl -fL --retry 2 -o "$PACK/xc32/32MX360F256L/$f" "$BASE/xc32/32MX360F256L/$f"
           done
+          curl -fL --retry 2 -o "$PACK/xc32/device_files/32MX360F256L.info" "$BASE/xc32/device_files/32MX360F256L.info"
           find "$PACK" -type f | head
 
       - name: Build firmware
@@ -214,12 +215,13 @@ jobs:
         run: |
           PACK="$DFP_DIR/pack"
           BASE="https://raw.githubusercontent.com/Microchip-MPLAB-Harmony/dev_packs/master/Microchip/PIC32MX_DFP/1.5.259"
-          mkdir -p "$PACK/atdf" "$PACK/xc32/32MX360F256L"
+          mkdir -p "$PACK/atdf" "$PACK/xc32/32MX360F256L" "$PACK/xc32/device_files"
           curl -fL --retry 2 -o "$PACK/Microchip.PIC32MX_DFP.pdsc" "$BASE/Microchip.PIC32MX_DFP.pdsc"
           curl -fL --retry 2 -o "$PACK/atdf/PIC32MX360F256L.atdf" "$BASE/atdf/PIC32MX360F256L.atdf"
           for f in p32MX360F256L.ld procdefs.ld p32MX360F256L_pic.ld; do
             curl -fL --retry 2 -o "$PACK/xc32/32MX360F256L/$f" "$BASE/xc32/32MX360F256L/$f"
           done
+          curl -fL --retry 2 -o "$PACK/xc32/device_files/32MX360F256L.info" "$BASE/xc32/device_files/32MX360F256L.info"
 
       - name: Package firmware
         run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
