@@ -62,7 +62,8 @@ mkdir -p build-binutils && cd build-binutils
 ../binutils/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --disable-nls --disable-werror --disable-gdb --disable-sim --disable-gprof \
-  CFLAGS='-O2' CXXFLAGS='-O2'
+  CFLAGS='-O2 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion' \
+  CXXFLAGS='-O2 -Wno-error=implicit-function-declaration'
 make -j"$(nproc)"
 sudo make install
 for t in as ld ar ranlib nm strip objcopy objdump readelf; do
