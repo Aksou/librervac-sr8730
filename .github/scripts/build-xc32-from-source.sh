@@ -69,9 +69,15 @@ export CXXFLAGS="$CFLAGS -fpermissive"
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib --with-sysroot="$PREFIX/pic32mx" --without-headers
-make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' \
+if ! make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' \
   LDFLAGS='-Wl,--defsym=sio_suffix_bit=0 -Wl,--defsym=num_suffixes=0 -Wl,--defsym=sio_map_char=0' \
-  SKIP_LICENSE_MANAGER=1
+  SKIP_LICENSE_MANAGER=1; then
+  echo "=== make failed; dumping target config.log files for diagnosis ==="
+  for f in build/pic32mx/libgcc/config.log pic32mx/libgcc/config.log; do
+    [ -f "$f" ] && { echo "--- $f (tail) ---"; tail -n 60 "$f"; }
+  done
+  exit 1
+fi
 sudo make install
 
 # Expose les noms attendus par le Makefile (xc32-gcc, xc32-bin2hex).
