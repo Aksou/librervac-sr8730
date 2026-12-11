@@ -41,6 +41,9 @@ cd pic32m-source
 # --- Stub du license manager propriétaire (host-lm.h / mchp-license-manager.o
 # absents du zip GPL) : on exclut l'objet et on fournit les symboles de mchp.c.
 MCHP_DIR="$PWD/gcc/gcc/config/pic32m"
+# host-lm.h (license manager propriétaire) n'existe pas dans le zip GPL :
+# on fournit un header vide là où il est inclus.
+touch "$MCHP_DIR/host-lm.h" "$PWD/gcc/gcc/host-lm.h"
 sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp"
 cat >> "$MCHP_DIR/mchp.c" <<'STUB'
 
