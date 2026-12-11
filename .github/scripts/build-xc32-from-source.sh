@@ -52,14 +52,15 @@ mkdir -p build && cd build
 # Flags exigés par le port Microchip du gcc (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler) : macros de version/licence,
 # cible PIC32MX, et -I../mchp pour smartio_suffix.h.
-export CFLAGS='-DSKIP_LICENSE_MANAGER=1 -D_XC32_VERSION_=4450 -DTARGET_MCHP_PIC32MX -I'"$PWD/../mchp"' -O2'
+export CFLAGS='-DSKIP_LICENSE_MANAGER=1 -D_XC32_VERSION_=4450 -DTARGET_MCHP_PIC32MX -DTARGET_IS_PIC32MX -I'"$PWD/../mchp"' -O2'
 export CXXFLAGS="$CFLAGS -fpermissive"
 ../gcc/configure --target=pic32mx --build=x86_64-linux-gnu --host=x86_64-linux-gnu \
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib --with-sysroot="$PREFIX/pic32mx" --without-headers
 make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' \
-  LDFLAGS='-Wl,--defsym=sio_suffix_bit=0 -Wl,--defsym=num_suffixes=0 -Wl,--defsym=sio_map_char=0' SKIP_LICENSE_MANAGER=1'"/usr/include"' SKIP_LICENSE_MANAGER=1
+  LDFLAGS='-Wl,--defsym=sio_suffix_bit=0 -Wl,--defsym=num_suffixes=0 -Wl,--defsym=sio_map_char=0' \
+  SKIP_LICENSE_MANAGER=1
 sudo make install
 
 # Expose les noms attendus par le Makefile (xc32-gcc, xc32-bin2hex).
