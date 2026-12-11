@@ -44,7 +44,7 @@ MCHP_DIR="$PWD/gcc/gcc/config/pic32m"
 # host-lm.h (license manager propriétaire) n'existe pas dans le zip GPL :
 # on fournit un header vide là où il est inclus.
 touch "$MCHP_DIR/host-lm.h" "$PWD/gcc/gcc/host-lm.h"
-sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp"
+sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp" "$PWD/gcc/gcc/config.gcc"
 mkdir -p build && cd build
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
