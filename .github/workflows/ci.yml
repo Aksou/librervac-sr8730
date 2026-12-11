@@ -152,7 +152,7 @@ jobs:
           find "$PACK" -type f | head
 
       - name: Build firmware
-        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
+        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" NO_PLIB=1
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
