@@ -83,12 +83,13 @@ jobs:
 
       # Cache du toolchain + du DFP : un seul téléchargement, ensuite tout est
       # servi depuis le cache (contourne les 403 intermittents de Microchip).
-      - name: Cache XC32 toolchain and DFP
+      - name: Cache XC32 toolchain, DFP and MPIDE tgz
         uses: actions/cache@v4
         with:
           path: |
             /opt/microchip
             /opt/packs
+            /tmp/mpide-0150.tgz
           key: xc32-v6.00-${{ runner.os }}-dfp
 
       - name: Check for cached XC32
@@ -150,8 +151,12 @@ jobs:
           done
           find "$PACK" -type f | head
 
+      # plib from-source : le .a prébuilt (vieux gcc) overflow en link sous v6.
+      - name: Build plib from MPIDE sources
+        run: bash .github/scripts/build-plib.sh
+
       - name: Build firmware
-        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
+        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" PLIB_LIB=build/plib/libmchp_peripheral_32MX360F256L.a
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
@@ -173,12 +178,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache XC32 toolchain and DFP
+      - name: Cache XC32 toolchain, DFP and MPIDE tgz
         uses: actions/cache@v4
         with:
           path: |
             /opt/microchip
             /opt/packs
+            /tmp/mpide-0150.tgz
           key: xc32-v6.00-${{ runner.os }}-dfp
 
       - name: Check for cached XC32
@@ -229,8 +235,11 @@ jobs:
             curl -fL --retry 2 -o "$PACK/xc32/startup/$f" "$BASE/xc32/startup/$f" || true
           done
 
+      - name: Build plib from MPIDE sources
+        run: bash .github/scripts/build-plib.sh
+
       - name: Package firmware
-        run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
+        run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" PLIB_LIB=build/plib/libmchp_peripheral_32MX360F256L.a
 
       - name: Upload package
         uses: actions/upload-artifact@v4
