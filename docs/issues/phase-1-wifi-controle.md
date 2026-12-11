@@ -1,6 +1,6 @@
 ---
 title: "Phase 1 — WiFi & contrôle à distance"
-labels: ["phase", "P1", "wifi", "priorité-porteur"]
+labels: ["phase", "P1", "wifi", "dépriorisée"]
 milestone: "Phase 1"
 state: open
 blocked_by: "Phase 0.5"
@@ -65,4 +65,5 @@ Le câblage `PIN_LEGACY_LINUX_BOARD_*` est **déjà prévu sur le PCB d'origine*
 ## 🏷 Notes
 
 - Bloqué par la **Phase 0.5** (watchdog + assainissement)
+- **Dépriorisée** (décision porteur) : exécutée après la Phase 5, avant la Phase 4 (cartographie, dernière)
 - Décision porteur : la piste ESP32 externe est **dépriorisée** au profit du **TCC8300 embarqué + module WiFi soudé** (1.2) — le daemon Linux tourne sur le TCC8300 (sous-répertoire `linux/` ou projet frère)

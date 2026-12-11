@@ -49,5 +49,6 @@ Mémoriser l'environnement entre les sessions : le robot « connaît » la maiso
 
 ## 📝 Notes
 
+- **Dernière phase** (décision porteur) : exécutée après la Phase 5 et la Phase 1 (WiFi/TCC8300 indispensable pour le stockage carte)
 - Ne **jamais** stocker la carte en flash interne du PIC32 — 256 Ko ne tiennent pas firmware + carte
 - Le SLAM complet (lidar/caméra) est **hors scope PIC32** — réservé au co-processeur si ambitieux

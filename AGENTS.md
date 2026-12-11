@@ -65,13 +65,13 @@ Esprit du projet : le PIC32 dialogue avec une **carte Linux/WiFi embarquée** vi
 
 Mener à complétion le firmware alternatif : base temps-réel solide (odométrie, asservissement, sécurité), **WiFi**, **cartographie permanente**, **navigation intelligente** (couverture + retour au dock).
 
-**Priorité retenue par le porteur** : WiFi / application de contrôle d'abord, puis autonomie intelligente.
+**Ordre d'exécution retenu par le porteur** : `0 → 0.5 → 2 → 3 → 5 → 1 → 4` — capteurs/odométrie/navigation d'abord, **Phase 1 (WiFi) dépriorisée** (après Phase 5), **Phase 4 (cartographie permanente) en dernière**.
 
 Voir `docs/plan.md` pour le plan de tâches détaillé et les pistes d'implémentation.
 
 **Documents de référence :**
 - `docs/audit.md` — **audit complet du projet** (architecture, qualité du code, bugs, budget hardware, pistes WiFi/stockage/navigation, orientation stratégique, réponses aux 5 questions)
-- `docs/plan.md` — plan 6 phases (0 → 0.5 → 1 → 2 → 3 → 4 → 5) jusqu'à la complétion
+- `docs/plan.md` — plan 6 phases, ordre d'exécution retenu : 0 → 0.5 → 2 → 3 → 5 → 1 → 4 (Phase 4 cartographie en dernière)
 - `docs/issues/` — **suivi par phase** (fichiers au format issue ; le tracker GitHub est indisponible en environnement agent, 403 sur l'API de mutation — convertir en issues réelles dès réactivation)
 
 **Prochaine phase à lancer : Phase 0.5 — Assainissement & sécurité** (watchdog, fix `beep`, séparation HAL/protocole, modernisation C11, audit capteurs hardware). Voir `docs/issues/phase-0.5-assainissement.md`.
