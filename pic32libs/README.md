@@ -23,6 +23,21 @@ Microchip Software License Agreement (see the header of `plib.h` and
 `peripheral/*.h`). The library is supplied "AS IS" by Microchip for use solely
 on Microchip PICmicro microcontroller products.
 
+## Device headers (for building XC32 from source)
+
+`xc.h`, `p32xxxx.h` and `proc/p32mx360f256l.h` are also vendored here. They
+are the genuine Microchip device headers (Feb 2016 build) normally shipped
+inside the XC32 installer, which a **from-source GPL build of XC32 does not
+include**. With `-Ipic32libs`, `#include <xc.h>` selects
+`proc/p32mx360f256l.h` automatically via `__32MX360F256L__` (set by
+`-mprocessor=32MX360F256L`).
+
+- Source: https://github.com/jasonkajita/pic32-part-support (`include/`)
+- Same license as the plib headers above (Microchip).
+
+This makes the tree buildable with a self-built `xc32-gcc` (e.g. XC32 v4.45
+compiled from Microchip's GPL source archive) without the official installer.
+
 ## Usage
 
 The Makefile adds `-Ipic32libs` and `-Ipic32libs/peripheral` to the include

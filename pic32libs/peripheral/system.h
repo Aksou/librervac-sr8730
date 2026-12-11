@@ -105,7 +105,7 @@ extern "C"
 	SYSTEMConfigPB(72000000);
 	</code>
  ********************************************************************/
-extern inline unsigned int __attribute__((always_inline)) SYSTEMConfigPB(unsigned int sys_clock)
+extern inline unsigned int SYSTEMConfigPB(unsigned int sys_clock)
 {
     unsigned int pb_div;
     unsigned int pb_clock;
@@ -156,7 +156,7 @@ extern inline unsigned int __attribute__((always_inline)) SYSTEMConfigPB(unsigne
 	SYSTEMConfigWaitStates(72000000);
 	</code>
  ********************************************************************/
-extern inline void __attribute__((always_inline)) SYSTEMConfigWaitStates(unsigned int sys_clock)
+extern inline void SYSTEMConfigWaitStates(unsigned int sys_clock)
 {
 #ifdef _PCACHE
     unsigned int wait_states;
@@ -207,7 +207,7 @@ extern inline void __attribute__((always_inline)) SYSTEMConfigWaitStates(unsigne
 	SYSTEMConfigWaitStatesAndPB(72000000);
 	</code>
  ********************************************************************/
-extern inline unsigned int __attribute__((always_inline)) SYSTEMConfigWaitStatesAndPB(unsigned int sys_clock)
+extern inline unsigned int SYSTEMConfigWaitStatesAndPB(unsigned int sys_clock)
 {
 #ifdef _PCACHE
     unsigned int wait_states;
@@ -266,7 +266,7 @@ extern inline unsigned int __attribute__((always_inline)) SYSTEMConfigWaitStates
 	SYSTEMConfigPerformance(72000000);
 	</code>
  ********************************************************************/
-extern inline unsigned int __attribute__((always_inline)) SYSTEMConfigPerformance(unsigned int sys_clock)
+extern inline unsigned int SYSTEMConfigPerformance(unsigned int sys_clock)
 {
     // set up the wait states
     unsigned int pb_clk;
@@ -330,7 +330,7 @@ extern inline unsigned int __attribute__((always_inline)) SYSTEMConfigPerformanc
 	SYSTEMConfig(72000000, SYS_CFG_ALL);
 	</code>
  ********************************************************************/
-extern inline unsigned int __attribute__((always_inline)) SYSTEMConfig(unsigned int sys_clock, unsigned int flags)
+extern inline unsigned int SYSTEMConfig(unsigned int sys_clock, unsigned int flags)
 {
     unsigned int pb_clk;
     unsigned int int_status;
