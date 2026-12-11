@@ -51,7 +51,7 @@ export CXXFLAGS="$CFLAGS"
   --program-prefix=pic32m- --prefix="$PREFIX" \
   --enable-languages=c --disable-nls --disable-libssp \
   --disable-libstdcxx-pch --with-newlib --with-sysroot="$PREFIX/pic32mx" --without-headers
-make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"'
+make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' SKIP_LICENSE_MANAGER=1
 sudo make install
 
 # Expose les noms attendus par le Makefile (xc32-gcc, xc32-bin2hex).
