@@ -34,13 +34,13 @@ Levier stratégique : rendre le MCU robuste **avant** d'y brancher le WiFi. Voir
 
 ## Phase 1 — WiFi & contrôle à distance (P1, priorité porteur)
 
-Deux pistes documentées ci-dessous ; décision d'implémentation après prototypage.
+**Décision retenue (porteur)** : on réutilise le **SoC Linux Telechips TCC8300** déjà soudé sur la carte mère et on soude un **module WiFi sur les pads « WIFI »** du PCB. L'ESP32 externe est dépriorisé (fallback). Voir `docs/teardown/README.md` (pads WIFI TEST, JTAG 2×8 du TCC8300).
 
 | # | Tâche | Détail |
 |---|-------|--------|
 | 1.1 | `[ ]` Étendre le protocole CORD | Nouvelles commandes : `{"c":"wifi"}`, `{"c":"map"}`, `{"c":"navigate"}`, `{"c":"dock"}`, `{"c":"pause"}` ; événements : position, batterie, carte partielle. Augmenter `PROTOCOL_BUFFER_SIZE`/`PROTOCOL_TOKENS` si besoin (budget RAM !). |
-| 1.2 | `[ ]` Piste A — co-processeur WiFi/Linux | ESP32 / ESP8266 / RPi Zero W maître, relié au PIC32 par CORD (UART existant). Le co-processeur porte : WiFi, appli web/socket, carte en RAM, planification haut niveau. Le PIC32 reste temps-réel pur. **Recommandée** : zéro risque RAM/flash sur le PIC32, architecture d'origine du projet. |
-| 1.3 | `[ ]` Piste B — WiFi sur le PIC32 | ESP8266 en commandes AT (ou SPI) directement sur l'UART/pins libres. Autonome mais très gourmand : pile TCP/IP + HTTP sur 32 Ko RAM. À réserver en fallback. |
+| 1.2 | `[ ]` Piste A — TCC8300 embarqué (retenue) | Réutiliser le TCC8300 (ARM926EJ-S, Linux embarqué) présent sur la carte mère : **rétro-ingénierie** (JTAG 2×8 identifié en photo 14 du teardown, dump flash/RAM, boot custom) + **soudure d'un module WiFi** (SDIO/USB, famille TCMxxxx — Telechips ne livre pas le WiFi intégré) sur les pads « WIFI ». Liaison PIC32↔TCC8300 : CORD ~550400 bauds sur `PIN_LEGACY_LINUX_BOARD_*`. Le TCC8300 porte : WiFi, appli web/socket, carte, planification haut niveau. Le PIC32 reste temps-réel pur. |
+| 1.3 | `[ ]` Fallback — WiFi externe | ESP32/ESP8266/RPi Zero W en co-processeur externe sur UART (piste initialement recommandée, dépriorisée), ou ESP8266 en commandes AT directement sur le PIC32 (dernier recours : pile TCP/IP + HTTP sur 32 Ko RAM). |
 | 1.4 | `[ ]` Application de contrôle minimale | Interface web/socket : joystick moteurs, start/stop nettoyage, retour dock, état batterie/capteurs, flux événements CORD. |
 | 1.5 | `[ ]` Sécurité de la liaison | Watchdog de lien (si pas de commande pendant N s → arrêt moteurs), gestion déconnexion. |
 
@@ -94,7 +94,14 @@ Prérequis de toute navigation intelligente.
 
 ### WiFi
 
-**Piste A — co-processeur WiFi/Linux (recommandée)**
+**Piste A — TCC8300 embarqué + module WiFi soudé (retenue, décision porteur)**
+- Hardware : SoC **Telechips TCC8300** déjà sur la carte mère (Linux embarqué) + module WiFi soudé sur les pads « WIFI » (SDIO/USB, ex. TCMxxxx).
+- Prérequis : rétro-ingénierie du TCC8300 — JTAG 2×8 (photo 14 du teardown), dump flash/RAM, boot custom ; datasheets TCC83xx sous NDA.
+- Liaison PIC32↔TCC8300 : CORD ~550400 bauds (`PIN_LEGACY_LINUX_BOARD_*`), architecture native du robot.
+- Rôle du TCC8300 : WiFi, serveur web/WebSocket, stockage carte, planification haut niveau.
+- Le PIC32 reste temps réel pur — zéro pression RAM/flash de ce côté.
+
+**Piste A' — co-processeur WiFi/Linux externe (dépriorisée, fallback)**
 - Hardware : ESP32 (~4 €, WiFi+BT, UART), ESP8266 (moins cher, moins puissant), ou RPi Zero W (Linux complet, appli riche).
 - Liaison : UART existant (`PIN_CONNECTION_RX/TX`) — CORD est déjà le protocole.
 - Rôle du co-processeur : WiFi, serveur web/WebSocket, stockage carte, planification haut niveau, envoi de commandes CORD haut niveau (`navigate`, `dock`).

@@ -12,17 +12,17 @@ blocked_by: "Phase 0.5"
 
 ## 🧭 Stratégie retenue
 
-**Piste A — Co-processeur WiFi/Linux (recommandée)** + **Piste B — ESP8266 sur le MCU (fallback)**. Les deux pistes sont documentées dans `docs/audit.md` §7.
+**Piste A — TCC8300 embarqué + module WiFi soudé (retenue, décision porteur)** + **fallback — co-processeur externe (ESP32/ESP8266/RPi Zero W), dépriorisé**, et **dernier recours — ESP8266 sur le MCU**. Pistes documentées dans `docs/audit.md` §7 et `docs/plan.md` §Phase 1.
 
-| | Piste A ⭐ | Piste B |
-|---|---|---|
-| Hardware | ESP32 (~4 €) / ESP8266 / RPi Zero W | ESP8266 (ESP-01) en commandes AT |
-| Liaison | UART existant (`PIN_CONNECTION_RX/TX`) | UART ou SPI |
-| Rôle co-pro | WiFi, web/WebSocket, carte, planification | — |
-| Rôle PIC32 | Temps réel inchangé | + pile TCP/IP uIP (très serré sur 32 Ko RAM) |
-| Avantage clé | Zéro pression RAM/flash sur le PIC32, OTA du co-pro | Autonome, un seul board |
+| | Piste A ⭐ TCC8300 embarqué | Fallback co-pro externe | Piste B ESP8266 sur MCU |
+|---|---|---|---|
+| Hardware | TCC8300 déjà soudé sur la carte mère + module WiFi (SDIO/USB, ex. TCMxxxx) soudé sur les pads « WIFI » | ESP32 (~4 €) / ESP8266 / RPi Zero W | ESP8266 (ESP-01) en commandes AT |
+| Liaison | CORD ~550400 bauds sur `PIN_LEGACY_LINUX_BOARD_*` (pads « WIFI TEST ») | UART existant (`PIN_CONNECTION_RX/TX`) | UART ou SPI |
+| Rôle co-pro | WiFi, web/WebSocket, carte, planification haut niveau | Idem | — |
+| Rôle PIC32 | Temps réel inchangé | Temps réel inchangé | + pile TCP/IP uIP (très serré sur 32 Ko RAM) |
+| Avantage clé | Zéro achat de carte, architecture native ; **mais** nécessite le rétro-engineering du TCC8300 (JTAG 2×8, dump flash, boot custom — datasheets sous NDA) | Zéro pression RAM/flash sur le PIC32, OTA du co-pro | Autonome, un seul board |
 
-Le câblage `PIN_LEGACY_LINUX_BOARD_*` est **déjà prévu sur le PCB d'origine** — c'est l'architecture native du robot.
+Le câblage `PIN_LEGACY_LINUX_BOARD_*` est **déjà prévu sur le PCB d'origine** — c'est l'architecture native du robot (voir `docs/teardown/README.md` : pads WIFI, JTAG 2×8 du TCC8300 photo 14).
 
 ## 📋 Checklist
 
@@ -31,14 +31,14 @@ Le câblage `PIN_LEGACY_LINUX_BOARD_*` est **déjà prévu sur le PCB d'origine*
   - Événements : position, batterie, carte partielle
   - Augmenter `PROTOCOL_BUFFER_SIZE`/`PROTOCOL_TOKENS` si besoin (budget RAM !)
   - **Versionner le protocole CORD v1** (contrat figé entre les deux cerveaux)
-- [ ] **1.2 — Piste A : co-processeur WiFi/Linux**
-  - Choix hardware : ESP32 vs ESP8266 vs RPi Zero W (benchmarker)
-  - Câblage UART vers `PIN_LEGACY_LINUX_BOARD_*`
-  - Boot, handshake CORD, watchdog de lien
-- [ ] **1.3 — Piste B : ESP8266 sur le PIC32 (fallback)**
-  - ESP-01 en commandes AT sur UART
-  - Évaluer uIP + HTTP sur 32 Ko RAM (WebSocket probablement exclu)
-  - Ne démarrer que si la Piste A échoue
+- [ ] **1.2 — Piste A : TCC8300 embarqué + WiFi soudé (retenue)**
+  - Rétro-ingénierie du TCC8300 : JTAG 2×8 (photo 14 du teardown), dump flash/RAM, identification du bootloader, boot custom
+  - Soudure d'un module WiFi (SDIO/USB, ex. TCMxxxx) sur les pads « WIFI » ; repérage VCC/GND/RX/TX au multimètre
+  - Handshake CORD ~550400 bauds sur `PIN_LEGACY_LINUX_BOARD_*`, watchdog de lien
+  - Le daemon Linux tourne **sur le TCC8300** (sous-répertoire `linux/` ou projet frère)
+- [ ] **1.3 — Fallback : co-processeur externe (dépriorisé) puis ESP8266 sur le PIC32**
+  - ESP32/ESP8266/RPi Zero W en co-processeur sur UART si le TCC8300 reste bloqué
+  - ESP-01 en commandes AT sur le PIC32 en dernier recours (évaluer uIP + HTTP sur 32 Ko RAM, WebSocket probablement exclu)
 - [ ] **1.4 — Application de contrôle minimale**
   - Interface web/socket : joystick moteurs, start/stop nettoyage, retour dock
   - État batterie/capteurs, flux d'événements CORD
@@ -55,13 +55,14 @@ Le câblage `PIN_LEGACY_LINUX_BOARD_*` est **déjà prévu sur le PCB d'origine*
 - [ ] `make test` vert + CI 4 jobs verts
 - [ ] Protocole CORD v1 documenté (`docs/cord-protocol.md`)
 
-## 🔗 Références
+## 🗺 Références
 
 - `docs/audit.md` §7 (pistes WiFi), §10 (architecture deux cerveaux)
 - `docs/plan.md` Phase 1
+- `docs/teardown/README.md` — pads WIFI, JTAG 2×8 du TCC8300 (photo 14), CruizCore R1050K
 - Protocole CORD existant : `cordlib/cord_protocol.c`
 
-## 📝 Notes
+## 🏷 Notes
 
 - Bloqué par la **Phase 0.5** (watchdog + assainissement)
-- Le daemon Linux est un **projet séparé** (autre dépôt) ou un sous-répertoire `host/` — à décider en 1.2
+- Décision porteur : la piste ESP32 externe est **dépriorisée** au profit du **TCC8300 embarqué + module WiFi soudé** (1.2) — le daemon Linux tourne sur le TCC8300 (sous-répertoire `linux/` ou projet frère)
