@@ -75,10 +75,8 @@ if ! make -j"$(nproc)" NATIVE_SYSTEM_HEADER_DIR='"/usr/include"' \
   echo "=== make failed; dumping target config.log files for diagnosis ==="
   for f in build/pic32mx/libgcc/config.log pic32mx/libgcc/config.log; do
     if [ -f "$f" ]; then
-      echo "--- $f: failing test context ---"
-      grep -n -B15 -A30 "cannot compute suffix of object files" "$f" | tail -n 80
-      echo "--- $f (tail) ---"
-      tail -n 40 "$f"
+      echo "--- $f (head) ---"
+      head -n 200 "$f"
     fi
   done
   exit 1
