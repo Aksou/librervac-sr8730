@@ -35,7 +35,7 @@ DFP_PACK    := $(DFP_DIR)/pack
 LINKER_SCRIPT := $(shell find $(DFP_DIR) -name "p$(DEVICE).ld" 2>/dev/null | head -1)
 TARGET_CFLAGS := -G1024 -g -O1 -fgnu89-inline -mno-float -Wall \
                  -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -I. -Icordlib -Ijsmn \
-                 -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral
+                 -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral -I$(PLIB_DIR)/proc
 TARGET_LDFLAGS := -mprocessor=$(DEVICE) -mdfp=$(DFP_PACK) -Wl,--defsym=__MPLAB_BUILD=1,--script="$(LINKER_SCRIPT)",-Map=dist/firmware.map,--report-mem
 PLIB_LIB    := $(PLIB_DIR)/libmchp_peripheral_$(DEVICE).a
 
