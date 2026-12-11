@@ -151,12 +151,8 @@ jobs:
           done
           find "$PACK" -type f | head
 
-      # plib from-source : le .a prébuilt (vieux gcc) overflow en link sous v6.
-      - name: Build plib from MPIDE sources
-        run: bash .github/scripts/build-plib.sh
-
       - name: Build firmware
-        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" PLIB_LIB=build/plib/libmchp_peripheral_32MX360F256L.a
+        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
@@ -235,11 +231,8 @@ jobs:
             curl -fL --retry 2 -o "$PACK/xc32/startup/$f" "$BASE/xc32/startup/$f" || true
           done
 
-      - name: Build plib from MPIDE sources
-        run: bash .github/scripts/build-plib.sh
-
       - name: Package firmware
-        run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR" PLIB_LIB=build/plib/libmchp_peripheral_32MX360F256L.a
+        run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
 
       - name: Upload package
         uses: actions/upload-artifact@v4
