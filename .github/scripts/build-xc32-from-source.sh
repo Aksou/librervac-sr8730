@@ -36,10 +36,11 @@ if [ ! -f pic32m-gcc-binutils.tar.bz2 ] && [ -n "$(ls -d */ 2>/dev/null)" ]; the
 for f in *.tar.bz2; do tar -xjf "$f"; done
 [ -d pic32m-source ] || { echo "ERROR: pic32m-source introuvable"; ls -la; exit 1; }
 
+sudo mkdir -p "$PREFIX"
+cd pic32m-source
 # --- Stub du license manager propriétaire (host-lm.h / mchp-license-manager.o
-# ne sont PAS dans le zip GPL) : on exclut l'objet du build et on fournit les
-# symboles référencés par mchp.c (cf. guide communautaire).
-MCHP_DIR=../gcc/gcc/config/pic32m
+# absents du zip GPL) : on exclut l'objet et on fournit les symboles de mchp.c.
+MCHP_DIR="$PWD/gcc/gcc/config/pic32m"
 sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp"
 cat >> "$MCHP_DIR/mchp.c" <<'STUB'
 
@@ -48,9 +49,6 @@ int sio_suffix_bit;
 int num_suffixes;
 char sio_map_char;
 STUB
-
-sudo mkdir -p "$PREFIX"
-cd pic32m-source
 mkdir -p build && cd build
 # Target Microchip : pic32mx, binaires préfixés pic32m- (cf. guide communautaire
 # ElectricRCAircraftGuy/Microchip_XC32_Compiler). _XC32_VERSION_ est requis par
