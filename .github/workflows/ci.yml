@@ -128,15 +128,16 @@ jobs:
 
       # DFP PIC32MX (headers + scripts linker) — domaine packs.download, en
       # général non bloqué ; sinon variable XC32_DFP_URL (miroir interne).
-      - name: Install PIC32MX DFP
+      # DFP PIC32MX : packs.download.microchip.com est aussi bloqué (403) côté
+      # runners ; on récupère le script linker officiel depuis le miroir GitHub
+      # Microchip-MPLAB-Harmony/dev_packs (raw.githubusercontent.com, non bloqué).
+      - name: Install PIC32MX DFP (linker script)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq unzip
-          mkdir -p "$DFP_DIR"
+          mkdir -p "$DFP_DIR/proc/32MX360F256L"
           DFP_URL="${{ vars.XC32_DFP_URL }}"
-          if [ -z "$DFP_URL" ]; then DFP_URL="https://packs.download.microchip.com/PIC32MX_DFP.atpack"; fi
-          curl -fL --retry 2 -o /tmp/dfp.atpack "$DFP_URL"
-          unzip -q -o /tmp/dfp.atpack -d "$DFP_DIR"
-          find "$DFP_DIR" -name "p32MX360F256L.ld" | head -3
+          if [ -z "$DFP_URL" ]; then DFP_URL="https://raw.githubusercontent.com/Microchip-MPLAB-Harmony/dev_packs/master/Microchip/PIC32MX_DFP/1.5.259/xc32/32MX360F256L/p32MX360F256L.ld"; fi
+          curl -fL --retry 2 -o "$DFP_DIR/proc/32MX360F256L/p32MX360F256L.ld" "$DFP_URL"
+          ls -la "$DFP_DIR/proc/32MX360F256L/"
 
       - name: Build firmware
         run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
@@ -202,14 +203,12 @@ jobs:
           version: '6.00'
           install-dir: '/opt/microchip'
 
-      - name: Install PIC32MX DFP
+      - name: Install PIC32MX DFP (linker script)
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq unzip
-          mkdir -p "$DFP_DIR"
+          mkdir -p "$DFP_DIR/proc/32MX360F256L"
           DFP_URL="${{ vars.XC32_DFP_URL }}"
-          if [ -z "$DFP_URL" ]; then DFP_URL="https://packs.download.microchip.com/PIC32MX_DFP.atpack"; fi
-          curl -fL --retry 2 -o /tmp/dfp.atpack "$DFP_URL"
-          unzip -q -o /tmp/dfp.atpack -d "$DFP_DIR"
+          if [ -z "$DFP_URL" ]; then DFP_URL="https://raw.githubusercontent.com/Microchip-MPLAB-Harmony/dev_packs/master/Microchip/PIC32MX_DFP/1.5.259/xc32/32MX360F256L/p32MX360F256L.ld"; fi
+          curl -fL --retry 2 -o "$DFP_DIR/proc/32MX360F256L/p32MX360F256L.ld" "$DFP_URL"
 
       - name: Package firmware
         run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
