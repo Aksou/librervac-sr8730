@@ -36,6 +36,19 @@ if [ ! -f pic32m-gcc-binutils.tar.bz2 ] && [ -n "$(ls -d */ 2>/dev/null)" ]; the
 for f in *.tar.bz2; do tar -xjf "$f"; done
 [ -d pic32m-source ] || { echo "ERROR: pic32m-source introuvable"; ls -la; exit 1; }
 
+# --- Stub du license manager propriétaire (host-lm.h / mchp-license-manager.o
+# ne sont PAS dans le zip GPL) : on exclut l'objet du build et on fournit les
+# symboles référencés par mchp.c (cf. guide communautaire).
+MCHP_DIR=../gcc/gcc/config/pic32m
+sed -i 's/mchp-license-manager\.o//g' "$MCHP_DIR/t-mchp"
+cat >> "$MCHP_DIR/mchp.c" <<'STUB'
+
+/* stubs license manager (absent du zip GPL) */
+int sio_suffix_bit;
+int num_suffixes;
+char sio_map_char;
+STUB
+
 sudo mkdir -p "$PREFIX"
 cd pic32m-source
 mkdir -p build && cd build
