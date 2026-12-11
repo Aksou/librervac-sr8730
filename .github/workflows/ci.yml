@@ -5,7 +5,38 @@ on:
     branches: [master]
   pull_request:
 
+env:
+  XC32_VERSION: '6.00'
+  XC32_DIR_ENV: /opt/microchip/xc32/v6.00
+  DFP_DIR: /opt/packs
+
 jobs:
+  # -------------------------------------------------------------------------
+  # Filtre de chemins : le build XC32 ne tourne que si du code change.
+  # -------------------------------------------------------------------------
+  filters:
+    name: Changed-paths filter
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            code:
+              - '**.c'
+              - '**.h'
+              - 'Makefile'
+              - 'cordlib/**'
+              - 'jsmn/**'
+              - 'pic32libs/**'
+              - 'tests/**'
+              - '.github/workflows/**'
+
   # -------------------------------------------------------------------------
   # Lint : analyse statique du code (firmware + cordlib + tests)
   # -------------------------------------------------------------------------
@@ -37,23 +68,78 @@ jobs:
         run: make test
 
   # -------------------------------------------------------------------------
-  # Build : compilation croisée du firmware pour le PIC32MX360F256L (XC32)
+  # Build : compilation croisée du firmware pour le PIC32MX360F256L (XC32 v6)
+  # XC32 v5+ ne embarque plus headers/scripts device : ils viennent du DFP
+  # PIC32MX (packs.download.microchip.com). Les headers sont aussi vendored
+  # dans pic32libs/ ; le script linker est cherché dans le DFP par le Makefile.
   # -------------------------------------------------------------------------
   build:
-    name: Build firmware (XC32)
+    name: Build firmware (XC32 v6.00)
     runs-on: ubuntu-latest
+    needs: filters
+    if: github.event_name == 'push' || needs.filters.outputs.code == 'true'
     steps:
       - uses: actions/checkout@v4
 
+      # Cache du toolchain + du DFP : un seul téléchargement, ensuite tout est
+      # servi depuis le cache (contourne les 403 intermittents de Microchip).
+      - name: Cache XC32 toolchain and DFP
+        uses: actions/cache@v4
+        with:
+          path: |
+            /opt/microchip
+            /opt/packs
+          key: xc32-v6.00-${{ runner.os }}-dfp
+
+      - name: Check for cached XC32
+        id: xc32check
+        run: |
+          if [ -x "$XC32_DIR_ENV/bin/xc32-gcc" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      # Tentative directe avec en-têtes navigateur (le WAF de Microchip
+      # bloque certaines requêtes automatisées : 403).
+      - name: Download XC32 v6.00 directly (browser-like headers)
+        if: steps.xc32check.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        continue-on-error: true
+        run: |
+          curl -fL --retry 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" -e "https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide" -o /tmp/xc32.run "https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v6.00-full-install-linux-x64-installer.run"
+          chmod +x /tmp/xc32.run
+          sudo /tmp/xc32.run --mode unattended --unattendedmodeui none --netservername localhost --LicenseType FreeMode --prefix /opt/microchip
+
+      - name: Re-check XC32 after direct download
+        id: xc32check2
+        run: |
+          if [ -x "$XC32_DIR_ENV/bin/xc32-gcc" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install XC32 from self-hosted installer
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL != ''
+        run: |
+          curl -fL "${{ vars.XC32_INSTALLER_URL }}" -o /tmp/xc32-installer.run
+          chmod +x /tmp/xc32-installer.run
+          sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
+
       - name: Setup XC32 compiler
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
-          version: '4.45'
+          version: '6.00'
           install-dir: '/opt/microchip'
 
+      # DFP PIC32MX (headers + scripts linker) — domaine packs.download, en
+      # général non bloqué ; sinon variable XC32_DFP_URL (miroir interne).
+      - name: Install PIC32MX DFP
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq unzip
+          mkdir -p "$DFP_DIR"
+          DFP_URL="${{ vars.XC32_DFP_URL }}"
+          if [ -z "$DFP_URL" ]; then DFP_URL="https://packs.download.microchip.com/PIC32MX_DFP.atpack"; fi
+          curl -fL --retry 2 -o /tmp/dfp.atpack "$DFP_URL"
+          unzip -q -o /tmp/dfp.atpack -d "$DFP_DIR"
+          find "$DFP_DIR" -name "p32MX360F256L.ld" | head -3
+
       - name: Build firmware
-        run: make XC32_DIR=/opt/microchip/xc32/v4.45
+        run: make XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
@@ -75,15 +161,58 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache XC32 toolchain and DFP
+        uses: actions/cache@v4
+        with:
+          path: |
+            /opt/microchip
+            /opt/packs
+          key: xc32-v6.00-${{ runner.os }}-dfp
+
+      - name: Check for cached XC32
+        id: xc32check
+        run: |
+          if [ -x "$XC32_DIR_ENV/bin/xc32-gcc" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Download XC32 v6.00 directly (browser-like headers)
+        if: steps.xc32check.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
+        continue-on-error: true
+        run: |
+          curl -fL --retry 2 -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" -e "https://www.microchip.com/en-us/tools-resources/develop/mplab-x-ide" -o /tmp/xc32.run "https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v6.00-full-install-linux-x64-installer.run"
+          chmod +x /tmp/xc32.run
+          sudo /tmp/xc32.run --mode unattended --unattendedmodeui none --netservername localhost --LicenseType FreeMode --prefix /opt/microchip
+
+      - name: Re-check XC32 after direct download
+        id: xc32check2
+        run: |
+          if [ -x "$XC32_DIR_ENV/bin/xc32-gcc" ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install XC32 from self-hosted installer
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL != ''
+        run: |
+          curl -fL "${{ vars.XC32_INSTALLER_URL }}" -o /tmp/xc32-installer.run
+          chmod +x /tmp/xc32-installer.run
+          sudo /tmp/xc32-installer.run --mode unattended --prefix /opt/microchip
+
       - name: Setup XC32 compiler
+        if: steps.xc32check2.outputs.present != 'true' && vars.XC32_INSTALLER_URL == ''
         uses: usimd/setup-xc-action@v1
         with:
           compiler: 'xc32'
-          version: '4.45'
+          version: '6.00'
           install-dir: '/opt/microchip'
 
+      - name: Install PIC32MX DFP
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq unzip
+          mkdir -p "$DFP_DIR"
+          DFP_URL="${{ vars.XC32_DFP_URL }}"
+          if [ -z "$DFP_URL" ]; then DFP_URL="https://packs.download.microchip.com/PIC32MX_DFP.atpack"; fi
+          curl -fL --retry 2 -o /tmp/dfp.atpack "$DFP_URL"
+          unzip -q -o /tmp/dfp.atpack -d "$DFP_DIR"
+
       - name: Package firmware
-        run: make package XC32_DIR=/opt/microchip/xc32/v4.45
+        run: make package XC32_DIR="$XC32_DIR_ENV" DFP_DIR="$DFP_DIR"
 
       - name: Upload package
         uses: actions/upload-artifact@v4

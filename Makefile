@@ -27,10 +27,15 @@ OBJCOPY     := $(XC32_BIN)/xc32-bin2hex
 # PLIB_DIR : emplacement de la legacy plib (headers + libmchp_peripheral).
 # Par défaut on utilise la copie vendored dans pic32libs/ (voir pic32libs/README.md).
 PLIB_DIR    ?= pic32libs
+# XC32 v5+ : les headers device et le script linker viennent du DFP PIC32MX
+# (les headers sont aussi vendored dans pic32libs/ ; le .ld est cherché dans
+# le DFP téléchargé par la CI).
+DFP_DIR     ?= /opt/packs
+LINKER_SCRIPT := $(shell find $(DFP_DIR) -name "p$(DEVICE).ld" 2>/dev/null | head -1)
 TARGET_CFLAGS := -G1024 -g -O1 -fgnu89-inline -mno-float -Wall \
                  -mprocessor=$(DEVICE) -I. -Icordlib -Ijsmn \
                  -I$(PLIB_DIR) -I$(PLIB_DIR)/peripheral
-TARGET_LDFLAGS := -mprocessor=$(DEVICE) -Wl,--defsym=__MPLAB_BUILD=1,--script="p$(DEVICE).ld",-Map=dist/firmware.map,--report-mem
+TARGET_LDFLAGS := -mprocessor=$(DEVICE) -Wl,--defsym=__MPLAB_BUILD=1,--script="$(LINKER_SCRIPT)",-Map=dist/firmware.map,--report-mem
 PLIB_LIB    := $(PLIB_DIR)/libmchp_peripheral_$(DEVICE).a
 
 # Sources : tout le .c du dépôt racine + cordlib + jsmn
