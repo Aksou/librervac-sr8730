@@ -42,3 +42,13 @@
 #define NAV_DOCK_TIMEOUT_MS 30000 // abandon du homing apres 30 s
 #define NAV_DOCK_SEARCH_W 0.6f   // rad/s, rotation de recherche du dock
 #define NAV_DOCK_SPEED 0.12f     // m/s, vitesse d'approche du dock
+
+// --- Phase 4a : cartographie de session (RAM uniquement) ---
+#define MAP_CELL_SIZE 0.10f  // m par cellule
+#ifndef MAP_GRID_W         // surchargeable en test host (petite grille)
+#define MAP_GRID_W 100       // cellules sur x -> 10 m
+#endif
+#ifndef MAP_GRID_H
+#define MAP_GRID_H 100       // cellules sur y -> 10 m
+#endif
+#define MAP_RAM_BUDGET 4096  // octets max pour la grille (sur 32 Ko de RAM)

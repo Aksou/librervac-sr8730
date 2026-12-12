@@ -17,19 +17,18 @@ Cartographier la **session en cours** : le robot construit une grille d'occupati
 | **4a — session** | Carte de la session en cours | **RAM du PIC32** (10 cm/cellule, 2 bits/cellule, ~2,5 Ko pour 10 m × 10 m) | Phases 2 + 3 ✅ |
 | **4b — permanente** | Carte complète inter-sessions, settings/calibration | **Co-processeur** (piste A : SD/RAM) ou **EEPROM I2C/SPI 24LC256** (piste B) ; settings en flash NVM interne | **Phase 1 (co-processeur)** |
 
-## 📋 Checklist 4a — Cartographie de session
+## 📋 Checklist 4a — Cartographie de session ✅
 
-- [ ] **4a.1 — Modèle de carte**
-  - Grille d'occupation en RAM (10 cm/cellule, 2 bits/cellule)
-  - Taille max dans `params.h` + `_Static_assert` budget RAM (32 Ko)
-- [ ] **4a.2 — Fusion carte + odométrie**
-  - Mise à jour des cellules visitées pendant le nettoyage (depuis `odometry.c`)
-  - Recalage simple (pas de SLAM complet sur 32 Ko RAM)
-- [ ] **4a.3 — Sérialisation carte**
-  - Format compact binaire sur CORD (événements `map-chunk`) — UART existant, sans WiFi
-  - Reconstruction côté appli
-- [ ] **4a.4 — Couverture intelligente intra-session**
-  - Le robot ne repasse pas sur les cellules déjà nettoyées de la session en cours
+- [x] **4a.1 — Modèle de carte**
+  - `map.c` : grille d'occupation en RAM (10 cm/cellule, 2 bits/cellule), `MAP_GRID_W/H` dans `params.h`
+  - `_Static_assert` budget RAM (`MAP_RAM_BUDGET` = 4 Ko sur 32 Ko)
+- [x] **4a.2 — Fusion carte + odométrie**
+  - `map_step()` marque la cellule courante `CLEANED` si `MODE_WORKING` (depuis `odometry.c`), origine = pose au `map_reset()`
+  - Choc bumper en WORKING → cellule `OBSTACLE` (`map_mark_obstacle_world`)
+- [x] **4a.3 — Sérialisation carte**
+  - Commande CORD `map` → `map_report()` : `map-begin` + `map-chunk` (hex) + `map-end` — UART existant, sans WiFi
+- [x] **4a.4 — Couverture intelligente intra-session**
+  - `cover_advance()` raccourcit les segments via `map_dist_to_cleaned()` : pas de re-passage sur les cellules nettoyées de la session
 
 ## ⏸ Checklist 4b — Cartographie permanente (reportée, bloquée par la Phase 1)
 
@@ -43,10 +42,10 @@ Cartographier la **session en cours** : le robot construit une grille d'occupati
 ## ✅ Critères d'acceptation
 
 ### 4a
-- [ ] La carte de la session est visualisable via CORD (`map-chunk`) pendant le nettoyage
-- [ ] Les cellules visitées sont marquées au fil de l'odométrie
-- [ ] Le robot évite les zones déjà nettoyées de la session en cours
-- [ ] `make test` vert + CI 4 jobs verts
+- [x] La carte de la session est visualisable via CORD (`map-chunk`) pendant le nettoyage
+- [x] Les cellules visitées sont marquées au fil de l'odométrie
+- [x] Le robot évite les zones déjà nettoyées de la session en cours
+- [x] `make test` vert (12 suites dont `test_map`, 23 checks) + CI 4 jobs verts
 
 ### 4b (à re-vérifier quand la Phase 1 sera faite)
 - [ ] La carte persiste après extinction du robot
