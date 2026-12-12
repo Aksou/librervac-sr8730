@@ -64,15 +64,15 @@ CORDLIB_SRCS := cordlib/cord_protocol.c cordlib/cord_connection.c \
 STUBS_SRC    := tests/stubs/sim_regs.c
 
 TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog \
-         test_wheels test_odometry test_sensors
+         test_wheels test_odometry test_sensors test_navigation
 TEST_BINS := $(patsubst %,build/host/%,$(TESTS))
 
 # Sources firmware nécessaires par test (en plus des stubs + cordlib)
-test_motors_DEPS    := motors.c cordlib/cord_motors.c cordlib/cord_hw.c
+test_motors_DEPS    := motors.c cordlib/cord_motors.c cordlib/cord_hw.c cordlib/cord_wheels.c
 test_battery_DEPS   := battery.c charging.c motors.c \
-                       cordlib/cord_hw.c cordlib/cord_sound.c cordlib/cord_motors.c
+                       cordlib/cord_hw.c cordlib/cord_sound.c cordlib/cord_motors.c cordlib/cord_wheels.c
 test_charging_DEPS  := charging.c battery.c motors.c \
-                       cordlib/cord_hw.c cordlib/cord_sound.c cordlib/cord_motors.c
+                       cordlib/cord_hw.c cordlib/cord_sound.c cordlib/cord_motors.c cordlib/cord_wheels.c
 test_protocol_DEPS  := $(CORDLIB_SRCS) jsmn/jsmn.c
 test_bumper_DEPS    := bumper.c $(CORDLIB_SRCS) jsmn/jsmn.c
 test_uart_DEPS      := uart.c cordlib/cord_hw.c cordlib/cord_connection.c \
@@ -86,6 +86,12 @@ test_odometry_DEPS  := odometry.c $(CORDLIB_SRCS) jsmn/jsmn.c
 test_sensors_DEPS   := sensors.c charging.c battery.c motors.c leds.c \
                        $(CORDLIB_SRCS) jsmn/jsmn.c
 
+# Phase 3 : navigation (asservissement, couverture, homing, modes)
+test_navigation_DEPS := navigation.c odometry.c bumper.c sensors.c \
+                       charging.c battery.c motors.c leds.c \
+                       cordlib/cord_cordlib.c \
+                       $(CORDLIB_SRCS) jsmn/jsmn.c
+
 # test_watchdog links the real main.c (compiled with -Dmain=firmware_main)
 # to verify that step() kicks the watchdog on every iteration.
 CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c \
@@ -93,7 +99,7 @@ CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c
                        cordlib/cord_timing.c cordlib/cord_buttons.c
 test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
                        charging.c bumper.c leds.c sensors.c wheels.c \
-                       odometry.c imu.c \
+                       odometry.c imu.c navigation.c \
                        settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
 
 # ---------------------------------------------------------------------------

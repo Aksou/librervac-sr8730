@@ -19,13 +19,18 @@
  */
 
 #include "cord_sensors.h"
+#include "cord_wheels.h"
 #include "cord_protocol.h"
 
 void cord_event_cliff(int sensor) {
+    // Phase 3.2: cliff = emergency stop + CORD event
+    cord_stop_moving();
     cord_write_packet(50, JSON({"e":"cliff","sensor":%d}), sensor);
 }
 
 void cord_event_wheel_lift(bool left) {
+    // Phase 3.2: wheel lift = emergency stop + CORD event
+    cord_stop_moving();
     cord_write_packet(50, JSON({"e":"wheel-lift","wheel":"%s"}), left ? "left" : "right");
 }
 

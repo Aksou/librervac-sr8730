@@ -20,11 +20,14 @@
 
 #include "cord_motors.h"
 #include "cord_hw.h"
+#include "cord_wheels.h"
 
 float cord_motor_throttle[QUASI_MOTOR_LAST];
 
 void cord_event_overcurrent(cord_motor_type motor) {
-    // TODO
+    // Phase 3.2: overcurrent is a safety event — stop everything
+    cord_stop_moving();
+    (void) motor;
 }
 
 void cord_set_motor_throttle(cord_motor_type motor, float throttle) {

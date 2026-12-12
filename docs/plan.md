@@ -62,11 +62,11 @@ Prérequis de toute navigation intelligente.
 
 | # | Tâche | Détail |
 |---|-------|--------|
-|3.1 | `[ ]` Remplacer `cord_move`/`cord_move_arc` | Vrais déplacements asservis en distance/angle via odométrie, événements `move-finished` fiables. |
-| 3.2 | `[ ]` Réactions sécurité intégrées | Bumper, chute, roue soulevée, surintensité → arrêt + événement CORD (compléter `cord_event_bumper`). |
-| 3.3 | `[ ]` Stratégie de couverture | Spirale puis boustrophedon (lignes), wall-following en secours. |
-| 3.4 | `[ ]` Homing / retour au dock | Guidage par récepteurs IR dock + odométrie ; déclenché sur batterie faible ou commande. |
-| 3.5 | `[ ]` Machine de modes | Activer `MODE_IDLE/WORKING/SLEEPING/DOCKING` de cordlib, transitions propres. |
+|3.1 | `[x]` Remplacer `cord_move`/`cord_move_arc` | `navigation.c` : vraie trajectoire asservie en distance/cap via odométrie (contrôleur P sur `cord_set_speed_goal`/`cord_set_turn_goal`, PI roues dans `cord_wheels_step` actif en permanence), `move-finished`/`move-aborted` fiables. `cord_move`/`cord_move_arc` délèguent par callbacks. Tests : `test_navigation.c`. |
+| 3.2 | `[x]` Réactions sécurité intégrées | Bumper, chute, roue soulevée, surintensité → `cord_stop_moving()` + événement CORD (`cord_event_bumper` complété) ; `navigation_step()` annule le move en cours (`move-aborted`) et enfonce un recul en mode WORKING. |
+| 3.3 | `[x]` Stratégie de couverture | Spirale (carrée, côtés croissants) puis boustrophedon (lignes + 180° alternés) dans `navigation.c`, commande CORD `clean` ; recul après choc puis reprise. Wall-following reporté (co-processeur, Phase 1). |
+| 3.4 | `[x]` Homing / retour au dock | Recherche par rotation jusqu'au signal IR dock, approche avec correction gauche/droite, fin sur `is_docked()` ; déclenché sur batterie < `NAV_BATTERY_LOW` ou commande `dock` ; timeout 30 s. Événement `docked`. |
+| 3.5 | `[x]` Machine de modes | `cord_set_mode()` dans cordlib : quitter WORKING/DOCKING arrête les roues, événement `{"e":"mode",...}` à chaque transition ; commandes CORD `clean`/`dock`/`stop`/`pause`. |
 
 ## Phase 4 — Cartographie permanente (P2)
 

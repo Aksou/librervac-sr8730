@@ -44,6 +44,26 @@ static float last_move_length;
 static float last_move_radius;
 static int move_calls;
 static int arc_calls;
+static int clean_calls;
+static int dock_calls;
+static int stop_calls;
+
+// Phase 3.1: cord_move/cord_move_arc delegate to these registered callbacks
+static void cb_move(float length) {
+    move_calls++;
+    last_move_length = length;
+}
+
+static void cb_move_arc(float length, float radius) {
+    arc_calls++;
+    last_move_length = length;
+    last_move_radius = radius;
+}
+
+// Phase 3.3/3.4/3.5: high-level commands
+static void cb_clean(void) { clean_calls++; }
+static void cb_dock(void) { dock_calls++; }
+static void cb_stop(void) { stop_calls++; }
 static float beep_freq;
 static int beep_calls;
 
@@ -81,6 +101,9 @@ static void reset_all(void) {
     last_move_radius = 0;
     move_calls = 0;
     arc_calls = 0;
+    clean_calls = 0;
+    dock_calls = 0;
+    stop_calls = 0;
     beep_freq = 0;
     beep_calls = 0;
     sim_time_ms = 1000;
@@ -117,6 +140,9 @@ static void run_tests(void) {
     set_callback_get_time_ms(&cb_get_time_ms);
     set_callback_toggle_interrupts(&cb_toggle_interrupts);
     set_callback_report_position(&cb_report_position);
+    set_callback_start_clean(&cb_clean);
+    set_callback_start_dock(&cb_dock);
+    set_callback_stop_all(&cb_stop);
 
     // --- motor command (regression: was compiled out on XC32) ---
     reset_all();
@@ -145,37 +171,46 @@ static void run_tests(void) {
     send_packet("{\"c\":\"motor\",\"motor\":\"flux capacitor\",\"throttle\":1}");
     CHECK_NEAR(motor_throttle[WHEEL_LEFT], 999.0, 0.0001);
 
-    // --- move command (regression: was compiled out on XC32) ---
-    // cord_move sets both wheels to +0.5 and schedules a stop.
+    // --- move command (Phase 3.1: delegates to the registered callbacks,
+    //     regression: was compiled out on XC32) ---
     reset_all();
+    cord_wheels_set_move_callbacks(&cb_move, &cb_move_arc);
     send_packet("{\"c\":\"move\",\"length\":1.5}");
-    CHECK_NEAR(motor_throttle[WHEEL_LEFT], 0.5, 0.0001);
-    CHECK_NEAR(motor_throttle[WHEEL_RIGHT], 0.5, 0.0001);
-    // move-finished event is emitted once the move duration elapsed
-    sim_time_ms += 1000;
-    cord_wheels_step();
-    read_output(out, sizeof(out));
-    CHECK(strstr(out, "move-finished") != NULL);
+    CHECK_EQ_INT(move_calls, 1);
+    CHECK_NEAR(last_move_length, 1.5, 0.0001);
 
     reset_all();
     send_packet("{\"c\":\"move\",\"length\":-1.5}");
-    CHECK_NEAR(motor_throttle[WHEEL_LEFT], -0.5, 0.0001);
-    CHECK_NEAR(motor_throttle[WHEEL_RIGHT], -0.5, 0.0001);
+    CHECK_EQ_INT(move_calls, 1);
+    CHECK_NEAR(last_move_length, -1.5, 0.0001);
 
-    // arc: tiny length with positive radius -> rotate left
-    reset_all();
-    send_packet("{\"c\":\"move\",\"length\":0.0,\"radius\":0.3}");
-    // length == 0 means neither branch runs (length != 0 required)
-    CHECK_NEAR(motor_throttle[WHEEL_LEFT], 999.0, 0.0001);
-
-    // arc with real values
+    // arc with real values -> arc callback
     reset_all();
     send_packet("{\"c\":\"move\",\"length\":0.5,\"radius\":0.3}");
-    // arc move leaves wheels running until the move duration elapses
-    sim_time_ms += 2000;
-    cord_wheels_step();
-    read_output(out, sizeof(out));
-    CHECK(strstr(out, "move-finished") != NULL);
+    CHECK_EQ_INT(arc_calls, 1);
+    CHECK_NEAR(last_move_length, 0.5, 0.0001);
+    CHECK_NEAR(last_move_radius, 0.3, 0.0001);
+
+    // fallback without registered callbacks: raw speed goal, no throttle
+    reset_all();
+    cord_wheels_set_move_callbacks(0, 0);
+    send_packet("{\"c\":\"move\",\"length\":1.5}");
+    CHECK_NEAR(cord_get_speed_goal(), 0.2, 0.0001);
+    send_packet("{\"c\":\"move\",\"length\":0.5,\"radius\":0.3}");
+    CHECK_NEAR(cord_get_turn_goal(), 0.5f / 0.3f * 0.5f, 0.0001);
+    cord_set_speed_goal(0);
+    cord_set_turn_goal(0);
+
+    // --- clean/dock/stop/pause commands (Phase 3.3/3.4/3.5) ---
+    reset_all();
+    send_packet("{\"c\":\"clean\"}");
+    CHECK_EQ_INT(clean_calls, 1);
+    send_packet("{\"c\":\"dock\"}");
+    CHECK_EQ_INT(dock_calls, 1);
+    send_packet("{\"c\":\"stop\"}");
+    CHECK_EQ_INT(stop_calls, 1);
+    send_packet("{\"c\":\"pause\"}");
+    CHECK_EQ_INT(stop_calls, 2);
 
     // --- beep command (regression: was a no-op behind #ifndef __SDCC;
     //     now parsed with the built-in parse_float, no atof on -mno-float) ---

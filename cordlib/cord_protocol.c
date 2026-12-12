@@ -193,6 +193,14 @@ static void process_command(const char *str, size_t length) {
         process_beep();
     else if (strncmp("position", str, length) == 0)
         hw_report_position(); // Phase 2: odometry pose
+    else if (strncmp("clean", str, length) == 0)
+        hw_start_clean();  // Phase 3.3: coverage strategy
+    else if (strncmp("dock", str, length) == 0)
+        hw_start_dock();   // Phase 3.4: homing
+    else if (strncmp("stop", str, length) == 0)
+        hw_stop_all();     // Phase 3.5: back to MODE_IDLE
+    else if (strncmp("pause", str, length) == 0)
+        hw_stop_all();     // pause == stop for now
 }
 
 #include "cord_hw.h"

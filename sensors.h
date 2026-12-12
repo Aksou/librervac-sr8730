@@ -21,7 +21,9 @@
 #pragma once
 
 #include <stdint.h>
+#include <stdbool.h>
 
 void setup_sensors();
 void sensors_step(); // lit capteurs de chute / roue levée / IR dock (Phase 2)
 uint8_t dock_ir_get(); // bitmask des récepteurs IR dock actifs
+bool sensors_safety_active(); // Phase 3.2: true si chute ou roue levée latched

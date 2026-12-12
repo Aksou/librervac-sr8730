@@ -33,3 +33,8 @@ typedef enum {
 } cord_working_mode;
 
 extern cord_working_mode cord_mode;
+
+// Phase 3.5: clean state machine. Leaving WORKING/DOCKING stops the
+// wheels; every change is reported over CORD as {"e":"mode",...}.
+const char* cord_mode_name(cord_working_mode mode);
+void cord_set_mode(cord_working_mode mode);

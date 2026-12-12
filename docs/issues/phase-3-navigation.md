@@ -12,19 +12,19 @@ Passer du « robot téléguidé » au « robot qui nettoie seul » : déplacemen
 
 ## 📋 Checklist
 
-- [ ] **3.1 — Remplacer `cord_move`/`cord_move_arc`**
+- [x] ****3.1 — Remplacer `cord_move`/`cord_move_arc`**
   - Vrais déplacements asservis en distance/angle via odométrie
   - Événements `move-finished` fiables
-- [ ] **3.2 — Réactions sécurité intégrées**
+- [x] ****3.2 — Réactions sécurité intégrées**
   - Bumper, chute, roue soulevée, surintensité → arrêt + événement CORD
   - Compléter `cord_event_bumper`
-- [ ] **3.3 — Stratégie de couverture**
+- [x] ****3.3 — Stratégie de couverture**
   - Spirale puis boustrophedon (lignes)
   - Wall-following en secours
-- [ ] **3.4 — Homing / retour au dock**
+- [x] ****3.4 — Homing / retour au dock**
   - Guidage par récepteurs IR dock + odométrie
   - Déclenché sur batterie faible ou commande explicite
-- [ ] **3.5 — Machine de modes**
+- [x] ****3.5 — Machine de modes**
   - Activer `MODE_IDLE/WORKING/SLEEPING/DOCKING` de cordlib
   - Transitions propres entre modes
 
