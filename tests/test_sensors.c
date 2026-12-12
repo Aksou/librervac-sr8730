@@ -143,8 +143,9 @@ static void run_tests(void) {
     drain_output(out, sizeof(out));
     CHECK_EQ_INT(count_events(out, "wheel-lift"), 1);
     CHECK(strstr(out, "\"wheel\":\"left\"") != NULL);
+    // Phase 3.2: wheel-lift is an emergency stop — BOTH wheels go to 0
     CHECK_NEAR(motor_throttle[WHEEL_LEFT], 0.0, 0.0001);
-    CHECK_NEAR(motor_throttle[WHEEL_RIGHT], 0.5, 0.0001); // other wheel untouched
+    CHECK_NEAR(motor_throttle[WHEEL_RIGHT], 0.0, 0.0001);
     // right wheel lift
     reset_all();
     settle(100);

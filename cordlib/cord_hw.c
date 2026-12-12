@@ -201,3 +201,55 @@ void hw_report_position() {
         return;
     callback_report_position();
 }
+
+// hw_is_docked
+bool (*callback_is_docked)(void) = 0;
+
+void set_callback_is_docked(bool (*callback)(void) ) {
+    callback_is_docked = callback;
+}
+
+bool hw_is_docked() {
+    if (callback_is_docked == 0)
+        return false;
+    return callback_is_docked();
+}
+
+// hw_start_clean
+void (*callback_start_clean)(void) = 0;
+
+void set_callback_start_clean(void (*callback)(void) ) {
+    callback_start_clean = callback;
+}
+
+void hw_start_clean() {
+    if (callback_start_clean == 0)
+        return;
+    callback_start_clean();
+}
+
+// hw_start_dock
+void (*callback_start_dock)(void) = 0;
+
+void set_callback_start_dock(void (*callback)(void) ) {
+    callback_start_dock = callback;
+}
+
+void hw_start_dock() {
+    if (callback_start_dock == 0)
+        return;
+    callback_start_dock();
+}
+
+// hw_stop_all
+void (*callback_stop_all)(void) = 0;
+
+void set_callback_stop_all(void (*callback)(void) ) {
+    callback_stop_all = callback;
+}
+
+void hw_stop_all() {
+    if (callback_stop_all == 0)
+        return;
+    callback_stop_all();
+}

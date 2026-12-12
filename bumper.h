@@ -20,4 +20,7 @@
 
 #pragma once
 
+#include <stdbool.h>
+
 void bumper_step();
+bool bumper_any_pressed(); // Phase 3.2: true si un côté du bumper est enfonc\u00e9

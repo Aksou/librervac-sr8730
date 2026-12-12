@@ -73,6 +73,7 @@
 #include "odometry.h"
 #include "imu.h"
 #include "sensors.h"
+#include "navigation.h"
 #include "params.h"
 #include "cordlib/cord_wheels.h"
 
@@ -92,6 +93,7 @@ void step() {
     odometry_step();  // 2.2 intégration de la pose
     sensors_step();   // 2.3/2.4/2.5 capteurs de sécurité + IR dock
     imu_step();       // 2.6 gyroscope (driver UART à venir)
+    navigation_step(); // Phase 3: navigation (asservissement, couverture, homing)
 
     static uint_fast32_t dock_detect_debounce = 0;
     static bool dock_pin_state = false;
@@ -177,6 +179,13 @@ int main() {
     set_callback_get_battery_temperature(&get_battery_temperature);
     set_callback_report_position(&odometry_report);
     cord_wheels_set_ticks_per_meter(WHEEL_ENCODER_TICKS_PER_REV / (2.0f * (float)M_PI * WHEEL_RADIUS));
+    cord_wheels_set_wheel_gap(WHEEL_GAP);
+    // Phase 3: closed-loop moves + high-level commands wired to navigation.c
+    cord_wheels_set_move_callbacks(&nav_move, &nav_move_arc);
+    set_callback_is_docked(&is_docked);
+    set_callback_start_clean(&nav_start_clean);
+    set_callback_start_dock(&nav_start_dock);
+    set_callback_stop_all(&nav_stop_all);
     cord_event_init();
     return 0;
 }

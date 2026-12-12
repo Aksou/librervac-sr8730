@@ -20,6 +20,7 @@
 
 #include "cord_bumper.h"
 #include "cord_motors.h"
+#include "cord_wheels.h"
 #include "cord_protocol.h"
 
 void cord_event_bumper_unknown() {
@@ -33,6 +34,8 @@ void cord_event_bumper_unknown() {
 //}
 
 void cord_event_bumper(float angle, float uncertainty) {
+    // Phase 3.2: any bump is a safety event — stop the wheels immediately,
+    // then report over CORD. The navigation layer aborts the current move.
+    cord_stop_moving();
     cord_write_packet(60, JSON({"e":"bump","angle":%f,"+-":%f}), angle, uncertainty);
-    //cord_set_speed_goal(0); // TODO
 }

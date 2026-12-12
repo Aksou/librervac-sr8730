@@ -25,3 +25,20 @@
 // Quadrature ticks per wheel revolution — à mesurer sur le hardware
 // (docs/calibration.md). Valeur bidon tant que non mesurée.
 #define WHEEL_ENCODER_TICKS_PER_REV 24 // TODO
+
+// --- Phase 3 : navigation intelligente ---
+#define NAV_VMAX 0.25f        // consigne vitesse max (m/s)
+#define NAV_WMAX 1.5f         // consigne rotation max (rad/s)
+#define NAV_KP_LIN 1.2f       // gain P distance
+#define NAV_KP_ANG 2.5f       // gain P cap
+#define NAV_EPS_DIST 0.02f    // tolerance fin de move (m)
+#define NAV_EPS_ANG 0.03f     // tolerance fin de rotation (rad)
+#define NAV_COVER_SPIRAL_STEPS 8  // nombre de cotes de la spirale initiale
+#define NAV_COVER_SPIRAL_STEP 0.25f // m, increment de cote de la spirale
+#define NAV_COVER_SPIRAL_FIRST 0.3f // m, longueur du premier segment
+#define NAV_COVER_LINE 1.0f   // m, longueur des lignes boustrophedon
+#define NAV_RECOVER_BACK 0.15f // m, recul apres un choc en mode WORKING
+#define NAV_BATTERY_LOW 0.2f  // fraction -> declenchement homing (3.4)
+#define NAV_DOCK_TIMEOUT_MS 30000 // abandon du homing apres 30 s
+#define NAV_DOCK_SEARCH_W 0.6f   // rad/s, rotation de recherche du dock
+#define NAV_DOCK_SPEED 0.12f     // m/s, vitesse d'approche du dock

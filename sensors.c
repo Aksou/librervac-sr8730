@@ -119,9 +119,20 @@ static bool debounce_edge(bool pin, bool *state, uint_fast32_t *moment) {
     return *state != prev;
 }
 
+// File-scope so navigation can query the latched safety state (Phase 3.2)
+static bool cliff_state[3];
+static uint_fast32_t cliff_moment[3];
+static bool lifted_left;
+static bool lifted_right;
+static uint_fast32_t lift_moment_left;
+static uint_fast32_t lift_moment_right;
+
+bool sensors_safety_active() {
+    return cliff_state[0] || cliff_state[1] || cliff_state[2]
+        || lifted_left || lifted_right;
+}
+
 static void cliff_step() {
-    static bool state[3];
-    static uint_fast32_t moment[3];
     bool pins[3];
     int i;
     pins[0] = READPIN(PIN_SENSOR_BOTTOM_LEFT);
@@ -129,7 +140,7 @@ static void cliff_step() {
     pins[2] = READPIN(PIN_SENSOR_BOTTOM_RIGHT);
     for (i = 0; i < 3; i++) {
         // active HIGH: any triggered cliff sensor stops everything (2.3)
-        if (debounce_edge(pins[i], &state[i], &moment[i]) && state[i]) {
+        if (debounce_edge(pins[i], &cliff_state[i], &cliff_moment[i]) && cliff_state[i]) {
             stop_all_motors();
             cord_event_cliff(i);
         }
@@ -137,16 +148,12 @@ static void cliff_step() {
 }
 
 static void wheel_lift_step() {
-    static bool lifted_left;
-    static bool lifted_right;
-    static uint_fast32_t moment_left;
-    static uint_fast32_t moment_right;
     // active LOW: READPIN is true when the pin is at the active level (2.4)
-    if (debounce_edge(READPIN(PIN_WHEEL_LIFT_LEFT), &lifted_left, &moment_left) && lifted_left) {
+    if (debounce_edge(READPIN(PIN_WHEEL_LIFT_LEFT), &lifted_left, &lift_moment_left) && lifted_left) {
         cord_set_motor_throttle(WHEEL_LEFT, 0);
         cord_event_wheel_lift(true);
     }
-    if (debounce_edge(READPIN(PIN_WHEEL_LIFT_RIGHT), &lifted_right, &moment_right) && lifted_right) {
+    if (debounce_edge(READPIN(PIN_WHEEL_LIFT_RIGHT), &lifted_right, &lift_moment_right) && lifted_right) {
         cord_set_motor_throttle(WHEEL_RIGHT, 0);
         cord_event_wheel_lift(false);
     }

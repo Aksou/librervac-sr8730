@@ -39,6 +39,10 @@ uint_fast32_t moment_left;
 bool pressed_right;
 uint_fast32_t moment_right;
 
+bool bumper_any_pressed() {
+    return pressed_left || pressed_right;
+}
+
 void bumper_step() {
     bool pin_left = READPIN(PIN_BUMPER_SWITCH_LEFT);
     if (pin_left != pressed_left) {

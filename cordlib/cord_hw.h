@@ -64,3 +64,16 @@ const char* hw_get_version();
 // Emits the current pose over CORD (Phase 2 odometry, command "position")
 void set_callback_report_position(void (*callback)(void));
 void hw_report_position();
+
+// Phase 3: dock state (homing 3.4) and high-level commands (3.3/3.4/3.5)
+void set_callback_is_docked(bool (*callback)(void));
+bool hw_is_docked();
+
+void set_callback_start_clean(void (*callback)(void));
+void hw_start_clean();
+
+void set_callback_start_dock(void (*callback)(void));
+void hw_start_dock();
+
+void set_callback_stop_all(void (*callback)(void));
+void hw_stop_all();

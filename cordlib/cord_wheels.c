@@ -36,17 +36,32 @@
 static int32_t wheel_ticks[QUASI_MOTOR_LAST];
 // Encoder resolution, configured by the firmware (see params.h).
 static float wheel_ticks_per_meter = 1.0f;
+// Distance between the two wheels (m), configured by the firmware.
+static float wheel_gap = 0.3f;
 
 static float speed_current;
 static float speed_goal;
+static float turn_goal; // rad/s, positive = turn left
 static float pi_integral[QUASI_MOTOR_LAST];
 
-static bool moving;
-static uint_fast32_t end;
+// Phase 3.1: closed-loop move callbacks registered by the firmware layer
+// (navigation.c). NULL -> raw fallback below.
+static void (*move_callback)(float);
+static void (*arc_callback)(float, float);
 
 void cord_wheels_set_ticks_per_meter(float ticks_per_meter) {
     if (ticks_per_meter > 0)
         wheel_ticks_per_meter = ticks_per_meter;
+}
+
+void cord_wheels_set_wheel_gap(float gap_m) {
+    if (gap_m > 0)
+        wheel_gap = gap_m;
+}
+
+void cord_wheels_set_move_callbacks(void (*move_cb)(float), void (*arc_cb)(float, float)) {
+    move_callback = move_cb;
+    arc_callback = arc_cb;
 }
 
 int32_t cord_wheels_get_ticks(cord_motor_type motor) {
@@ -66,15 +81,22 @@ void cord_wheels_step() {
     uint_fast32_t dt = now - last_ms;
     last_ms = now;
 
-    if (dt > 0 && !moving) {
-        // Estimate the speed of each wheel from the tick delta since the
-        // previous step (m/s), then run a PI loop per wheel towards the
-        // goal speed. Skipped while a move placeholder is running.
+    if (dt > 0) {
+        // Differential-drive inverse kinematics: each wheel tracks its own
+        // speed goal derived from the linear/angular goals (Phase 3.1):
+        //   v_left  = speed_goal - turn_goal * gap / 2
+        //   v_right = speed_goal + turn_goal * gap / 2
+        // The PI loop per wheel runs continuously, also during closed-loop
+        // moves, so the trajectory controller only has to update the goals.
+        float half_turn = turn_goal * wheel_gap / 2.0f;
+        float goal[2];
         cord_motor_type m;
+        goal[WHEEL_LEFT] = speed_goal - half_turn;
+        goal[WHEEL_RIGHT] = speed_goal + half_turn;
         for (m = WHEEL_LEFT; m <= WHEEL_RIGHT; m++) {
             float delta_ticks = (float)(wheel_ticks[m] - prev_ticks[m]);
             float speed = delta_ticks / wheel_ticks_per_meter / ((float)dt / 1000.0f);
-            float error = speed_goal - speed;
+            float error = goal[m] - speed;
             float integral = pi_integral[m] + error * (float)dt;
             float output;
             if (integral > WHEEL_PI_MAX_INTEGRAL)
@@ -87,7 +109,7 @@ void cord_wheels_step() {
                 output = 1.0f;
             else if (output < -1.0f)
                 output = -1.0f;
-            if (speed_goal == 0)
+            if (speed_goal == 0 && turn_goal == 0)
                 output = 0;
             cord_set_motor_throttle(m, output);
             if (m == WHEEL_LEFT)
@@ -99,11 +121,6 @@ void cord_wheels_step() {
         for (m = WHEEL_LEFT; m <= WHEEL_RIGHT; m++)
             prev_ticks[m] = wheel_ticks[m];
     }
-
-    if (moving && now >= end) {
-        cord_stop_moving();
-        cord_write_packet(60, JSON({"e":"move-finished"}));
-    }
 }
 
 /* High-level */
@@ -111,9 +128,28 @@ float cord_get_speed_current() {
     return speed_current;
 }
 
+float cord_get_speed_goal() {
+    return speed_goal;
+}
+
 void cord_set_speed_goal(float speed) {
     speed_goal = speed;
-    if (speed == 0) {
+    if (speed == 0 && turn_goal == 0) {
+        cord_motor_type m;
+        for (m = WHEEL_LEFT; m < QUASI_MOTOR_LAST; m++)
+            pi_integral[m] = 0;
+        cord_set_motor_throttle(WHEEL_LEFT, 0);
+        cord_set_motor_throttle(WHEEL_RIGHT, 0);
+    }
+}
+
+float cord_get_turn_goal() {
+    return turn_goal;
+}
+
+void cord_set_turn_goal(float turn) {
+    turn_goal = turn;
+    if (turn == 0 && speed_goal == 0) {
         cord_motor_type m;
         for (m = WHEEL_LEFT; m < QUASI_MOTOR_LAST; m++)
             pi_integral[m] = 0;
@@ -147,39 +183,35 @@ void cord_overcurrent(cord_motor_type motor) {
 
 /* External */
 
-// TODO current implementation is a placeholder
-
-// TODO proper system will probably require a PID
-
 void cord_stop_moving() {
+    speed_goal = 0;
+    turn_goal = 0;
+    {
+        cord_motor_type m;
+        for (m = WHEEL_LEFT; m < QUASI_MOTOR_LAST; m++)
+            pi_integral[m] = 0;
+    }
     hw_set_motor_throttle(WHEEL_LEFT, 0);
     hw_set_motor_throttle(WHEEL_RIGHT, 0);
-    moving = false;
 }
 
+// Phase 3.1: real closed-loop moves are driven by the firmware layer
+// (navigation.c) through odometry; these entry points just delegate.
 void cord_move(float length) {
-    if (length > 0) {
-        hw_set_motor_throttle(WHEEL_LEFT,  +0.5);
-        hw_set_motor_throttle(WHEEL_RIGHT, +0.5);
-    } else {
-        hw_set_motor_throttle(WHEEL_LEFT,  -0.5);
-        hw_set_motor_throttle(WHEEL_RIGHT, -0.5);
+    if (move_callback) {
+        move_callback(length);
+    } else if (length != 0) {
+        // raw fallback: fixed cruise speed in the requested direction
+        cord_set_turn_goal(0);
+        cord_set_speed_goal(length > 0 ? 0.2f : -0.2f);
     }
-    moving = true;
-    end = hw_get_time_ms() + 200;
 }
 
 void cord_move_arc(float length, float radius) {
-    // TODO get rid of placeholders
-    if (length < 0.01) {
-        if (radius > 0) {
-            hw_set_motor_throttle(WHEEL_LEFT,  -0.5);
-            hw_set_motor_throttle(WHEEL_RIGHT, +0.5);
-        } else {
-            hw_set_motor_throttle(WHEEL_LEFT,  +0.5);
-            hw_set_motor_throttle(WHEEL_RIGHT, -0.5);
-        }
+    if (arc_callback) {
+        arc_callback(length, radius);
+    } else if (length != 0) {
+        cord_set_speed_goal(length > 0 ? 0.2f : -0.2f);
+        cord_set_turn_goal(radius != 0 ? length / radius * 0.5f : 0);
     }
-    moving = true;
-    end = hw_get_time_ms() + 700 + (rand() % 500);
 }
