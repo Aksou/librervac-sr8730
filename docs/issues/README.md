@@ -8,7 +8,7 @@ Dès que le tracker est réactivé, convertir chaque fichier en issue GitHub (ti
 
 | Phase | Fichier | Priorité | Bloquée par | État |
 |---|---|---|---|---|
-| 0.5 — Assainissement & sécurité | [`phase-0.5-assainissement.md`](phase-0.5-assainissement.md) | **P1** | Phase 0 ✅ | À faire |
+| 0.5 — Assainissement & sécurité | [`phase-0.5-assainissement.md`](phase-0.5-assainissement.md) | **P1** | Phase 0 ✅ | ✅ faite |
 | 1 — WiFi & contrôle à distance | [`phase-1-wifi-controle.md`](phase-1-wifi-controle.md) | **P1** (priorité porteur) | Phase 0.5 | À faire |
 | 2 — Capteurs et odométrie | [`phase-2-capteurs-odometrie.md`](phase-2-capteurs-odometrie.md) | **P1** | Phase 0.5 (0.5.6) | À faire |
 | 3 — Navigation intelligente | [`phase-3-navigation.md`](phase-3-navigation.md) | P2 | Phase 2 | À faire |

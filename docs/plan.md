@@ -25,12 +25,12 @@ Levier stratégique : rendre le MCU robuste **avant** d'y brancher le WiFi. Voir
 
 | # | Tâche | Détail |
 |---|-------|--------|
-| 0.5.1 | `[ ]` Activer le watchdog | `FWDTEN = ON` + `SWDTEN` dans `main.c`, kicker (`ClearWDT()`) dans la boucle principale. **Sécurité #1** : un robot autonome ne doit jamais rester bloqué. Vérifier le postscaler (actuellement `PS1048576` — ajuster pour ~1-2 s). |
-| 0.5.2 | `[ ]` Corriger `process_beep()` | Même bug que `motor`/`move` : encore `#ifndef __SDCC` dans `cordlib/cord_sound.c` (utilise `atof`). La commande `beep` est un no-op sur XC32. |
-| 0.5.3 | `[ ]` Séparer HAL et protocole | `cord_hw.c` touche directement aux registres PIC32 — extraire une couche HAL propre pour rendre cordlib testable/portable. |
-| 0.5.4 | `[ ]` Moderniser C11 | `stdint.h`/`stdbool.h` systématiques, `_Static_assert` sur les tailles de buffers, nettoyer les `goto` (39 occurrences). |
-| 0.5.5 | `[ ]` Nettoyer cordlib/t/ | Tests Perl 6 obsolètes (API morte `hw_set_motor_utilization`) — supprimer ou porter sur le harnais host. |
-| 0.5.6 | `[ ]` Audit capteurs hardware | Confirmer sur le robot : encodeurs roues présents ? IMU (accéléro/gyro) présent ? Récepteurs IR dock câblés ? (Q3 en suspens — bloque Phase 2) |
+| 0.5.1 | `[x]` Activer le watchdog | `FWDTEN = ON`, postscaler `PS65536` (~2 s @ LPRC 32,768 kHz), kicker `ClearWDT()` en tête de `step()` (`main.c`). Test host `tests/test_watchdog.c` : le kicker tourne à chaque itération. |
+| 0.5.2 | `[x]` Corriger `process_beep()` | `#ifndef __SDCC` retiré dans `cord_protocol.c` ; `atof` remplacé par un parseur décimal maison `parse_float()` (pas de soft-float libc sur cible `-mno-float`). Tests de régression dans `test_protocol.c`. |
+| 0.5.3 | `[x]` Séparer HAL et protocole | Séparation déjà structurelle : `cord_hw.c` = couche callbacks, aucun registre PIC32 dans cordlib (vérifié + compile sur host). Documenté dans `cordlib/README.md`. |
+| 0.5.4 | `[x]` Moderniser C11 | `_Static_assert` sur les tailles des buffers ring (cord_connection, cord_protocol, cord_sound). `stdint.h`/`stdbool.h` déjà systématiques (scan). Plus aucun `goto` hors jsmn vendored. |
+| 0.5.5 | `[x]` Nettoyer cordlib/t/ | Tests Perl 6 supprimés (API morte) ; couverture assurée par le harnais host `tests/`. Noté dans `cordlib/README.md`. |
+| 0.5.6 | `[x]` Audit capteurs hardware | `docs/audit-hardware.md` : encodeurs roues (RD8–RD11), 3 capteurs chute (RB8/RB10/RB11), lift roues (RD6/RD7), IR dock (RA14/RA15 + arrière RF6/RE8), **gyro CruizCore R1050K confirmé** (UART, alim PF7). Continuité physique restant à mesurer sur le robot. |
 
 ## Phase 1 — WiFi & contrôle à distance (P1, priorité porteur)
 
