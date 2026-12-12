@@ -40,8 +40,8 @@
 #pragma config OSCIOFNC = OFF           // CLKO Output Signal Active on the OSCO Pin (Disabled)
 #pragma config FPBDIV = DIV_1           // Peripheral Clock Divisor (Pb_Clk is Sys_Clk/8)
 #pragma config FCKSM = CSDCMD           // Clock Switching and Monitor Selection (Clock Switch Disable, FSCM Disabled)
-#pragma config WDTPS = PS1048576        // Watchdog Timer Postscaler (1:1048576)
-#pragma config FWDTEN = OFF             // Watchdog Timer Enable (WDT Disabled (SWDTEN Bit Controls))
+#pragma config WDTPS = PS65536          // Watchdog Timer Postscaler (1:65536 -> ~2 s @ LPRC 32.768 kHz)
+#pragma config FWDTEN = ON              // Watchdog Timer Enable (WDT Enabled)
 
 // DEVCFG0
 #pragma config DEBUG = OFF              // Background Debugger Enable (Debugger is disabled)
@@ -77,6 +77,7 @@
 #define FIRMWARE_VERSION "0.0.1"
 
 void step() {
+    ClearWDT(); // kick the watchdog on every main-loop iteration
     bumper_step();
     uart_process_edges();
     charging_step();

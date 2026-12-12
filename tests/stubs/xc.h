@@ -85,6 +85,7 @@ extern unsigned int sim_tmr4;            ///< free-running Timer4 value
 extern int sim_t2_int_enable;            ///< Timer2 interrupt enable state
 extern unsigned int sim_adc_values[16];  ///< values returned by ReadADC10()
 extern int sim_int_disabled;             ///< global interrupt disable state
+extern unsigned int sim_wdt_clears;      ///< number of ClearWDT() kicks
 
 // ---------------------------------------------------------------------------
 // Peripheral library constants (values are irrelevant on the host)
@@ -263,3 +264,5 @@ static inline int sim_int_restore(int status) { sim_int_disabled = status; retur
 #define mAD1ClearIntFlag()           ((void)0)
 #define mCTClearIntFlag()            ((void)0)
 #define mConfigIntCoreTimer(config)  ((void)0)
+
+#define ClearWDT()                   (sim_wdt_clears++)

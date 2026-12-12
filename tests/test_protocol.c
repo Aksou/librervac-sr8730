@@ -169,7 +169,8 @@ static void run_tests(void) {
     read_output(out, sizeof(out));
     CHECK(strstr(out, "move-finished") != NULL);
 
-    // --- beep command (host only; atof-based) ---
+    // --- beep command (regression: was a no-op behind #ifndef __SDCC;
+    //     now parsed with the built-in parse_float, no atof on -mno-float) ---
     reset_all();
     send_packet("{\"c\":\"beep\",\"pitch\":440,\"duration\":0.1,\"volume\":0.5}");
     Beep *beep = cord_buzzer_get_beep();
@@ -178,6 +179,17 @@ static void run_tests(void) {
         CHECK_NEAR(beep->frequency, 440.0, 0.001);
         CHECK_NEAR(beep->duration, 0.1, 0.0001);
         CHECK_NEAR(beep->volume, 0.5, 0.0001);
+    }
+
+    // beep with fractional/negative values exercises parse_float fully
+    reset_all();
+    send_packet("{\"c\":\"beep\",\"pitch\":-880.5,\"duration\":0.25,\"volume\":1}");
+    beep = cord_buzzer_get_beep();
+    CHECK(beep != NULL);
+    if (beep) {
+        CHECK_NEAR(beep->frequency, -880.5, 0.001);
+        CHECK_NEAR(beep->duration, 0.25, 0.0001);
+        CHECK_NEAR(beep->volume, 1.0, 0.0001);
     }
 
     // --- malformed / hostile packets must not crash ---
