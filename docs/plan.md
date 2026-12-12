@@ -68,15 +68,25 @@ Prérequis de toute navigation intelligente.
 | 3.4 | `[x]` Homing / retour au dock | Recherche par rotation jusqu'au signal IR dock, approche avec correction gauche/droite, fin sur `is_docked()` ; déclenché sur batterie < `NAV_BATTERY_LOW` ou commande `dock` ; timeout 30 s. Événement `docked`. |
 | 3.5 | `[x]` Machine de modes | `cord_set_mode()` dans cordlib : quitter WORKING/DOCKING arrête les roues, événement `{"e":"mode",...}` à chaque transition ; commandes CORD `clean`/`dock`/`stop`/`pause`. |
 
-## Phase 4 — Cartographie permanente (P2)
+## Phase 4a — Cartographie de session (P2)
+
+Découpe retenue : version intermédiaire **sans WiFi ni stockage externe** — la carte vit en RAM pendant la session en cours uniquement. Dépend des phases 2 + 3 (faites).
 
 | # | Tâche | Détail |
 |---|-------|--------|
-| 4.1 | `[ ]` Modèle de carte | Grille d'occupation (résolution 5–10 cm/cellule, bits par cellule), stockée en mémoire externe ou flash. |
-| 4.2 | `[ ]` Stockage — décision retenue | **Hybride** : settings/calibration (odométrie, seuils batterie) en **flash interne NVM** du PIC32 (writer/lecteur NVM à écrire, zone réservée en fin de flash) ; **carte complète sur le co-processeur** (piste A) ou **EEPROM I2C/SPI externe** (piste B). |
-| 4.3 | `[ ]` Sérialisation carte | Format compact binaire sur CORD (événements `map-chunk`), reconstruction côté appli. |
-| 4.4 | `[ ]` Fusion carte + odométrie | Mise à jour des cellules visitées pendant le nettoyage ; recalage simple (pas de SLAM complet sur 32 Ko RAM). |
-| 4.5 | `[ ]` Persistance inter-sessions | Sauvegarde auto en fin de nettoyage / batterie faible ; restauration au boot. |
+| 4a.1 | `[ ]` Modèle de carte | Grille d'occupation en RAM (10 cm/cellule, 2 bits/cellule) ; taille max fixée dans `params.h` (ex. 10 m × 10 m ≈ 2,5 Ko), `_Static_assert` sur le budget RAM. |
+| 4a.2 | `[ ]` Fusion carte + odométrie | Mise à jour des cellules visitées pendant le nettoyage (depuis `odometry.c`) ; recalage simple (pas de SLAM complet sur 32 Ko RAM). |
+| 4a.3 | `[ ]` Sérialisation carte | Format compact binaire sur CORD (événements `map-chunk`), reconstruction côté appli — fonctionne sur l'UART existant, sans WiFi. |
+| 4a.4 | `[ ]` Couverture intelligente intra-session | Le robot évite de repasser sur les cellules déjà nettoyées de la session en cours. |
+
+## Phase 4b — Cartographie permanente (P2, bloquée par la Phase 1)
+
+Reportée à l'arrivée du co-processeur (piste A) ou d'une EEPROM externe (piste B) : la carte complète ne tient pas en flash interne.
+
+| # | Tâche | Détail |
+|---|-------|--------|
+| 4b.1 | `[ ]` Stockage — décision retenue | **Hybride** : settings/calibration (odométrie, seuils batterie) en **flash interne NVM** du PIC32 (writer/lecteur NVM à écrire, zone réservée en fin de flash) ; **carte complète sur le co-processeur** (piste A) ou **EEPROM I2C/SPI externe** (piste B). |
+| 4b.2 | `[ ]` Persistance inter-sessions | Sauvegarde auto en fin de nettoyage / batterie faible ; restauration au boot. |
 
 ## Phase 5 — Finalisation (P3)
 
