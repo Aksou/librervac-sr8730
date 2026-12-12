@@ -201,6 +201,8 @@ static void process_command(const char *str, size_t length) {
         hw_stop_all();     // Phase 3.5: back to MODE_IDLE
     else if (strncmp("pause", str, length) == 0)
         hw_stop_all();     // pause == stop for now
+    else if (strncmp("map", str, length) == 0)
+        hw_report_map();   // Phase 4a: carte de session (map-begin/chunk/end)
 }
 
 #include "cord_hw.h"

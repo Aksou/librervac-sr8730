@@ -74,6 +74,7 @@
 #include "imu.h"
 #include "sensors.h"
 #include "navigation.h"
+#include "map.h"
 #include "params.h"
 #include "cordlib/cord_wheels.h"
 
@@ -91,6 +92,7 @@ void step() {
     leds_step();
     wheels_step();    // 2.1 encodeurs quadrature
     odometry_step();  // 2.2 intégration de la pose
+    map_step();       // 4a.2 carte de session (cellule courante si WORKING)
     sensors_step();   // 2.3/2.4/2.5 capteurs de sécurité + IR dock
     imu_step();       // 2.6 gyroscope (driver UART à venir)
     navigation_step(); // Phase 3: navigation (asservissement, couverture, homing)
@@ -178,6 +180,7 @@ int main() {
     set_callback_get_battery_current(&get_battery_current);
     set_callback_get_battery_temperature(&get_battery_temperature);
     set_callback_report_position(&odometry_report);
+    set_callback_report_map(&map_report);
     cord_wheels_set_ticks_per_meter(WHEEL_ENCODER_TICKS_PER_REV / (2.0f * (float)M_PI * WHEEL_RADIUS));
     cord_wheels_set_wheel_gap(WHEEL_GAP);
     // Phase 3: closed-loop moves + high-level commands wired to navigation.c

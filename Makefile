@@ -64,7 +64,7 @@ CORDLIB_SRCS := cordlib/cord_protocol.c cordlib/cord_connection.c \
 STUBS_SRC    := tests/stubs/sim_regs.c
 
 TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog \
-         test_wheels test_odometry test_sensors test_navigation
+         test_wheels test_odometry test_sensors test_navigation test_map
 TEST_BINS := $(patsubst %,build/host/%,$(TESTS))
 
 # Sources firmware nécessaires par test (en plus des stubs + cordlib)
@@ -87,10 +87,15 @@ test_sensors_DEPS   := sensors.c charging.c battery.c motors.c leds.c \
                        $(CORDLIB_SRCS) jsmn/jsmn.c
 
 # Phase 3 : navigation (asservissement, couverture, homing, modes)
-test_navigation_DEPS := navigation.c odometry.c bumper.c sensors.c \
+test_navigation_DEPS := navigation.c odometry.c map.c bumper.c sensors.c \
                        charging.c battery.c motors.c leds.c \
                        cordlib/cord_cordlib.c \
                        $(CORDLIB_SRCS) jsmn/jsmn.c
+
+# Phase 4a : cartographie de session. Petite grille (-D) pour que tout le
+# flux map_report tient dans le ring de sortie CORD du host (400 octets).
+test_map_DEPS := map.c odometry.c cordlib/cord_cordlib.c \
+                $(CORDLIB_SRCS) jsmn/jsmn.c
 
 # test_watchdog links the real main.c (compiled with -Dmain=firmware_main)
 # to verify that step() kicks the watchdog on every iteration.
@@ -99,7 +104,7 @@ CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c
                        cordlib/cord_timing.c cordlib/cord_buttons.c
 test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
                        charging.c bumper.c leds.c sensors.c wheels.c \
-                       odometry.c imu.c navigation.c \
+                       odometry.c imu.c navigation.c map.c \
                        settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
 
 # ---------------------------------------------------------------------------
@@ -141,6 +146,10 @@ test: $(TEST_BINS)
 
 build/host/%: tests/%.c $(STUBS_SRC) | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -o $@ $< $(STUBS_SRC) $($*_DEPS) $(HOST_LDLIBS)
+
+# test_map: petite grille de carte surchargee pour tenir dans le ring host
+build/host/test_map: tests/test_map.c $(STUBS_SRC) | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -DMAP_GRID_W=16 -DMAP_GRID_H=16 -o $@ $< $(STUBS_SRC) $(test_map_DEPS) $(HOST_LDLIBS)
 
 # test_watchdog links the real main.c (renamed via -Dmain=firmware_main)
 build/host/firmware_main.o: main.c | build/host

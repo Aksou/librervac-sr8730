@@ -36,7 +36,7 @@ Esprit du projet : le PIC32 dialogue avec une **carte Linux/WiFi embarquée** vi
 ### Manquant / TODO (≈50 TODO|FIXME|XXX hors submodules)
 - Phase 2 faite : encodeurs quadrature (`wheels.c` → `cord_event_encoder`), odométrie (`odometry.c`, commande CORD `position`), capteurs chute/roue levée/IR dock lus dans `sensors_step()` avec arrêts sécurité, PI vitesse roues dans `cord_wheels_step()`
 - Phase 3 faite : `navigation.c` (moves asservis odométrie 3.1, sécurité 3.2, couverture spirale+boustrophedon 3.3, homing IR dock 3.4, machine de modes 3.5), commandes CORD `clean`/`dock`/`stop`/`pause`
-- **Pas de WiFi, pas de cartographie, pas de navigation intelligente, pas de persistance**
+- **Pas de WiFi, pas de persistance inter-sessions** (phase 4b, bloquée par la phase 1) ; cartographie de **session** faite (phase 4a : `map.c`, commande CORD `map`)
 - IMU : gyroscope **CruizCore R1050K** confirmé (0.5.6) — alim câblée (`imu.c`), driver UART à écrire (pins/baud à mesurer, `docs/audit-hardware.md`) ; `spi.c` existe mais inutilisé
 - Bugs notés : reset `ticks = 0` toutes les 5 s dans `uart.c` (« SHITTY WORKAROUND »), `UpdateCoreTimer(FOSC/1000/2)` suspect dans `timing.c`, debounce dock perfectible
 
@@ -72,4 +72,4 @@ Voir `docs/plan.md` pour le plan de tâches détaillé et les pistes d'implémen
 - `docs/plan.md` — plan 6 phases (0 → 0.5 → 1 → 2 → 3 → 4 → 5) jusqu'à la complétion
 - `docs/issues/` — **suivi par phase** (fichiers au format issue ; le tracker GitHub est indisponible en environnement agent, 403 sur l'API de mutation — convertir en issues réelles dès réactivation)
 
-**Phases 0.5, 2 et 3 faites** (navigation asservie, couverture, homing IR, modes). Prochaine : Phase 1 (WiFi & contrôle à distance, priorité porteur) ou Phase 4 (cartographie) — voir `docs/issues/` et `docs/plan.md`. Calibration odométrie : `docs/calibration.md` (constantes provisoires à mesurer sur le hardware).
+**Phases 0.5, 2, 3 et 4a faites** (navigation asservie, couverture, homing IR, modes, cartographie de session en RAM). Prochaine : Phase 1 (WiFi & contrôle à distance, priorité porteur) puis Phase 4b (cartographie permanente) — voir `docs/issues/` et `docs/plan.md`. Calibration odométrie : `docs/calibration.md` (constantes provisoires à mesurer sur le hardware).

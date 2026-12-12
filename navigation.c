@@ -37,6 +37,7 @@
 #include "navigation.h"
 #include "params.h"
 #include "odometry.h"
+#include "map.h"
 #include "sensors.h"
 #include "bumper.h"
 #include "cordlib/cord_wheels.h"
@@ -178,6 +179,11 @@ static void cover_advance() {
             d = NAV_COVER_SPIRAL_FIRST + NAV_COVER_SPIRAL_STEP * cover_idx;
         else
             d = NAV_COVER_LINE;
+        // 4a.4: raccourcir le segment à la prochaine cellule déjà nettoyée
+        // (0 = segment entier déjà couvert, le move nul finit immédiatement)
+        d = map_dist_to_cleaned(d);
+        if (d < MAP_CELL_SIZE)
+            d = 0;
         cover_phase_turn = true;
         seq_waiting = true;
         begin_move(d, 0);
@@ -208,6 +214,7 @@ static void cleaning_motors(bool on) {
 void nav_start_clean() {
     cord_set_mode(MODE_WORKING);
     cleaning_motors(true);
+    map_reset(); // 4a: nouvelle carte de session à chaque nettoyage
     cover_idx = 0;
     cover_phase_turn = false;
     cover_turn_left = true;
@@ -308,6 +315,8 @@ void navigation_step() {
     if (state != NAV_IDLE && (hard_safety || (soft_safety && !recovering))) {
         abort_move(hard_safety ? "cliff-or-lift" : "bumper");
         if (cord_mode == MODE_WORKING) {
+            if (!hard_safety)
+                map_mark_obstacle_world(odometry_get_x(), odometry_get_y());
             recover_phase = 0;
             recovering = true;
             state = NAV_RECOVER;

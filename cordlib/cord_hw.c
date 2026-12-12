@@ -253,3 +253,16 @@ void hw_stop_all() {
         return;
     callback_stop_all();
 }
+
+// hw_report_map
+void (*callback_report_map)(void) = 0;
+
+void set_callback_report_map(void (*callback)(void) ) {
+    callback_report_map = callback;
+}
+
+void hw_report_map() {
+    if (callback_report_map == 0)
+        return;
+    callback_report_map();
+}

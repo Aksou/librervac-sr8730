@@ -68,16 +68,16 @@ Prérequis de toute navigation intelligente.
 | 3.4 | `[x]` Homing / retour au dock | Recherche par rotation jusqu'au signal IR dock, approche avec correction gauche/droite, fin sur `is_docked()` ; déclenché sur batterie < `NAV_BATTERY_LOW` ou commande `dock` ; timeout 30 s. Événement `docked`. |
 | 3.5 | `[x]` Machine de modes | `cord_set_mode()` dans cordlib : quitter WORKING/DOCKING arrête les roues, événement `{"e":"mode",...}` à chaque transition ; commandes CORD `clean`/`dock`/`stop`/`pause`. |
 
-## Phase 4a — Cartographie de session (P2)
+## Phase 4a — Cartographie de session (P2) ✅
 
 Découpe retenue : version intermédiaire **sans WiFi ni stockage externe** — la carte vit en RAM pendant la session en cours uniquement. Dépend des phases 2 + 3 (faites).
 
 | # | Tâche | Détail |
 |---|-------|--------|
-| 4a.1 | `[ ]` Modèle de carte | Grille d'occupation en RAM (10 cm/cellule, 2 bits/cellule) ; taille max fixée dans `params.h` (ex. 10 m × 10 m ≈ 2,5 Ko), `_Static_assert` sur le budget RAM. |
-| 4a.2 | `[ ]` Fusion carte + odométrie | Mise à jour des cellules visitées pendant le nettoyage (depuis `odometry.c`) ; recalage simple (pas de SLAM complet sur 32 Ko RAM). |
-| 4a.3 | `[ ]` Sérialisation carte | Format compact binaire sur CORD (événements `map-chunk`), reconstruction côté appli — fonctionne sur l'UART existant, sans WiFi. |
-| 4a.4 | `[ ]` Couverture intelligente intra-session | Le robot évite de repasser sur les cellules déjà nettoyées de la session en cours. |
+| 4a.1 | `[x]` Modèle de carte | `map.c` : grille d'occupation en RAM (10 cm/cellule, 2 bits/cellule) ; `MAP_GRID_W/H` dans `params.h` (100×100 ≈ 2,5 Ko), `_Static_assert` sur `MAP_RAM_BUDGET`. |
+| 4a.2 | `[x]` Fusion carte + odométrie | `map_step()` (appelé depuis `step()`) marque la cellule courante `CLEANED` si `MODE_WORKING`, ancrée sur la pose au `map_reset()` (début de nettoyage). Choc bumper → cellule `OBSTACLE`. Tests : `test_map.c`. |
+| 4a.3 | `[x]` Sérialisation carte | Commande CORD `map` → `map_report()` : `map-begin` + `map-chunk` (hex, 48 o/chunk) + `map-end`, sur l'UART existant, sans WiFi. |
+| 4a.4 | `[x]` Couverture intelligente intra-session | `cover_advance()` raccourcit chaque segment à `map_dist_to_cleaned()` : le robot ne repasse pas sur les cellules déjà nettoyées de la session. |
 
 ## Phase 4b — Cartographie permanente (P2, bloquée par la Phase 1)
 

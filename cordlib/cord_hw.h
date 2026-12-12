@@ -77,3 +77,7 @@ void hw_start_dock();
 
 void set_callback_stop_all(void (*callback)(void));
 void hw_stop_all();
+
+// Phase 4a: dump de la carte de session sur CORD (commande "map")
+void set_callback_report_map(void (*callback)(void));
+void hw_report_map();
