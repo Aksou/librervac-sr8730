@@ -52,3 +52,10 @@
 #define MAP_GRID_H 100       // cellules sur y -> 10 m
 #endif
 #define MAP_RAM_BUDGET 4096  // octets max pour la grille (sur 32 Ko de RAM)
+
+// --- Télécommande IR (remote.c) : direction du récepteur -> action ---
+// Valeurs provisoires, à calibrer avec la télécommande réelle
+// (docs/calibration.md). Indices = PIN_IR_SENSOR_* (mulpinout.h).
+#define REMOTE_ACT_CLEAN 3 // PIN_IR_SENSOR_FRONT       -> start clean
+#define REMOTE_ACT_DOCK  6 // PIN_IR_SENSOR_LEFT_LEFT   -> retour base
+#define REMOTE_ACT_POWER 0 // PIN_IR_SENSOR_RIGHT_RIGHT -> power on/off
