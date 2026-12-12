@@ -54,6 +54,35 @@ static inline bool eq(size_t index, const char *str) {
             tokens[index].end - tokens[index].start) == 0;
 }
 
+// Minimal decimal parser (no atof): the target is built with -mno-float,
+// so we avoid pulling the libc soft-float conversion routines into the
+// protocol hot path. Handles an optional sign, integer and fraction parts.
+static float parse_float(const char *s) {
+    float value = 0;
+    float frac = 0.1f;
+    int sign = 1;
+    while (*s == ' ' || *s == '\t')
+        s++;
+    if (*s == '-') {
+        sign = -1;
+        s++;
+    } else if (*s == '+')
+        s++;
+    while (*s >= '0' && *s <= '9') {
+        value = value * 10 + (*s - '0');
+        s++;
+    }
+    if (*s == '.') {
+        s++;
+        while (*s >= '0' && *s <= '9') {
+            value += (*s - '0') * frac;
+            frac *= 0.1f;
+            s++;
+        }
+    }
+    return sign * value;
+}
+
 // TODO is there any way to parse it in one pass?
 
 // TODO we can optimize things greatly if we check just the
@@ -61,7 +90,6 @@ static inline bool eq(size_t index, const char *str) {
 // TODO or perhaps we should consider other protocol (i.e. non plaintext)
 
 static void process_beep() {
-#ifndef __SDCC
     float pitch    = 0;
     float duration = 0;
     float volume   = 0;
@@ -74,16 +102,15 @@ static void process_beep() {
             skip_to = tokens[i].end;
         } else if (tokens[i].type == JSMN_STRING && i + 1 < token_count) {
             if      (eq(i, "pitch"   ))
-                pitch    = atof(buf + tokens[i + 1].start);
+                pitch    = parse_float(buf + tokens[i + 1].start);
             else if (eq(i, "duration"))
-                duration = atof(buf + tokens[i + 1].start);
+                duration = parse_float(buf + tokens[i + 1].start);
             else if (eq(i, "volume"  ))
-                volume   = atof(buf + tokens[i + 1].start);
+                volume   = parse_float(buf + tokens[i + 1].start);
         }
         // we will just skip JSMN_PRIMITIVE and possibly something else
     }
     cord_buzzer_queue_beep(pitch, duration, volume);
-#endif
 }
 
 static void process_motor() {
@@ -119,7 +146,7 @@ static void process_motor() {
                 else
                     ok = false;
             } else if (eq(i, "throttle"))
-                throttle = atof(buf + tokens[i + 1].start);
+                throttle = parse_float(buf + tokens[i + 1].start);
         }
         // we will just skip JSMN_PRIMITIVE and possibly something else
     }
@@ -138,9 +165,9 @@ static void process_move() {
         if (tokens[i].type == JSMN_STRING && i + 1 < token_count) {
             skip_to = tokens[i + 1].end;
             if (eq(i, "length")) {
-                length = atof(buf + tokens[i + 1].start);
+                length = parse_float(buf + tokens[i + 1].start);
             } else if (eq(i, "radius"))
-                radius = atof(buf + tokens[i + 1].start);
+                radius = parse_float(buf + tokens[i + 1].start);
         }
         // we will just skip JSMN_PRIMITIVE and possibly something else
     }
