@@ -96,7 +96,7 @@ Reportée à l'arrivée du co-processeur (piste A) ou d'une EEPROM externe (pist
 | 5.2 | `[ ]` Calibration assistée | Procédure guidée (encodeurs, batterie, boussole) via CORD, stockée en NVM. |
 | 5.3 | `[ ]` Télémétrie complète | Batterie, capteurs, position, carte — flux périodique vers l'appli. |
 | 5.4 | `[ ]` Documentation utilisateur | Flash, appli, protocole CORD pour développeurs. |
-| 5.5 | `[ ]` CI durcie | Ajouter job `test-flash` (smoke test sur hardware via banc de test) et badge de couverture dans le README. |
+| 5.5 | `[ ]` CI durcie & banc de test | **Jumeau numérique** `sim/` (host : monde virtuel + horloge virtuelle, vrai firmware linké) — `make sim` + job CI `sim` headless ; job `test-flash` sur hardware en complément ; badge de couverture dans le README. |
 
 ---
 

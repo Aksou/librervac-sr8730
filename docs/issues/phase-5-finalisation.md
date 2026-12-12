@@ -23,8 +23,9 @@ Livrer un firmware **fini, documenté et agréable à utiliser** : basse consomm
 - [ ] **5.4 — Documentation utilisateur**
   - Flash, appli, protocole CORD pour développeurs
   - Guide de dépannage
-- [ ] **5.5 — CI durcie**
-  - Job `test-flash` (smoke test sur hardware via banc de test)
+- [ ] **5.5 — CI durcie & banc de test**
+  - **Jumeau numérique (piste retenue)** : `sim/` host-only — monde virtuel (pièce, moteurs→encodeurs, bumper/chute, batterie, IR dock) + horloge virtuelle, linkant le **vrai firmware** (`main.c`, `navigation.c`, `map.c`, cordlib). Cible `make sim` + job CI `sim` : scénarios bout-en-bout headless (clean → carte 4a peuplée → homing auto), exécutables sans hardware.
+  - Job `test-flash` (smoke test sur hardware via banc de test réel, en complément du jumeau)
   - Badge de couverture dans le README
 
 ## ✅ Critères d'acceptation
@@ -32,7 +33,7 @@ Livrer un firmware **fini, documenté et agréable à utiliser** : basse consomm
 - [ ] Autonomie batterie documentée (temps de nettoyage réel)
 - [ ] Procédure de calibration réalisable par un utilisateur non-développeur
 - [ ] Documentation à jour (README + `docs/`)
-- [ ] CI 4 jobs verts + smoke test hardware
+- [ ] CI 4 jobs verts + job `sim` vert (scénario clean complet dans le jumeau numérique) + smoke test hardware
 - [ ] Release v1.0 taguée
 
 ## 🔗 Références
@@ -44,3 +45,4 @@ Livrer un firmware **fini, documenté et agréable à utiliser** : basse consomm
 
 - Dernière phase avant la **release v1.0**
 - La télémétrie (5.3) dépend de la Phase 1 (WiFi) et de la Phase 4 (carte)
+- Le jumeau numérique (5.5) permet de valider navigation/cartographie/homing en CI **sans banc hardware** ; les fichiers `sim/` vivent hors de la racine pour ne jamais être compilés dans le firmware (`SRCS_TARGET` = `*.c` racine)
