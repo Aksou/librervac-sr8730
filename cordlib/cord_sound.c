@@ -24,6 +24,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// Ring-buffer indices are uint_fast16_t: the buffer size must fit.
+_Static_assert(BUZZER_BUFFER_SIZE > 0 && BUZZER_BUFFER_SIZE <= 65535,
+        "BUZZER_BUFFER_SIZE must fit in a uint_fast16_t index");
+
 Beep beeps[BUZZER_BUFFER_SIZE]; ///< Typical ring buffer
 uint_fast16_t head;  ///< pulling from here
 uint_fast16_t empty; ///< pushing here

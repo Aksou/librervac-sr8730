@@ -34,6 +34,12 @@
 
 // TODO Consider doing something to save ourselves
 // from ring buffer copy-pasting (DONE! Now use it here!)
+// Ring-buffer indices are uint_fast16_t: buffer sizes must fit.
+_Static_assert(CORD_INPUT_BUFFER_SIZE > 0 && CORD_INPUT_BUFFER_SIZE <= 65535,
+        "CORD_INPUT_BUFFER_SIZE must fit in a uint_fast16_t index");
+_Static_assert(CORD_OUTPUT_BUFFER_SIZE > 0 && CORD_OUTPUT_BUFFER_SIZE <= 65535,
+        "CORD_OUTPUT_BUFFER_SIZE must fit in a uint_fast16_t index");
+
 volatile uint_fast8_t cord_in[CORD_INPUT_BUFFER_SIZE]; ///< Typical ring buffer
 volatile uint_fast8_t cord_out[CORD_OUTPUT_BUFFER_SIZE]; ///< Typical ring buffer
 volatile uint_fast16_t in_head;  ///< pulling from here

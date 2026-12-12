@@ -44,6 +44,13 @@
 char buf[PROTOCOL_BUFFER_SIZE + 1]; // max packet size // TODO increase it?
 size_t buf_size;
 
+// Sanity checks on the protocol buffers (C11 static assertions).
+_Static_assert(PROTOCOL_BUFFER_SIZE > 0, "PROTOCOL_BUFFER_SIZE must be positive");
+_Static_assert(PROTOCOL_TOKENS > 0 && PROTOCOL_TOKENS <= PROTOCOL_BUFFER_SIZE,
+        "each jsmn token needs at least one input byte");
+_Static_assert(sizeof(buf) == PROTOCOL_BUFFER_SIZE + 1,
+        "buf must hold PROTOCOL_BUFFER_SIZE bytes plus the null terminator");
+
 // We will be using these global vars. Makes life easier.
 jsmn_parser parser;
 jsmntok_t tokens[PROTOCOL_TOKENS]; // Also specifies the max amount of tokens
