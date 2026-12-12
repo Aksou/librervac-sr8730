@@ -75,6 +75,7 @@
 #include "sensors.h"
 #include "navigation.h"
 #include "map.h"
+#include "remote.h"
 #include "params.h"
 #include "cordlib/cord_wheels.h"
 
@@ -96,6 +97,7 @@ void step() {
     sensors_step();   // 2.3/2.4/2.5 capteurs de sécurité + IR dock
     imu_step();       // 2.6 gyroscope (driver UART à venir)
     navigation_step(); // Phase 3: navigation (asservissement, couverture, homing)
+    remote_step();     // télécommande IR (scénario E2E du jumeau, phase 5.5)
 
     static uint_fast32_t dock_detect_debounce = 0;
     static bool dock_pin_state = false;

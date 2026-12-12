@@ -31,6 +31,7 @@
 #include "sensors.h"
 #include "wheels.h"
 #include "imu.h"
+#include "remote.h"
 
 void setup_pins() {
     DDPCONbits.JTAGEN = 0; // disable jtag
@@ -85,7 +86,7 @@ void setup_pins() {
     CONFIGURE_PIN(PIN_IC_SENSORS_B, OUTPUT);
     CONFIGURE_PIN(PIN_IC_SENSORS_C, OUTPUT);
     CONFIGURE_PIN(PIN_IC_SENSORS_X_OUT, OUTPUT);
-    CONFIGURE_PIN(PIN_IC_SENSORS_X_IN, OUTPUT);
+    CONFIGURE_PIN(PIN_IC_SENSORS_X_IN, INPUT); // lecture récepteurs IR télécommande (remote.c)
 
     CONFIGURE_PIN(PIN_ADAPTER_DETECT, INPUT);
 
@@ -140,4 +141,5 @@ void setup() {
     setup_sensors();
     setup_wheels();
     setup_imu();
+    remote_setup();
 }
