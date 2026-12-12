@@ -87,3 +87,7 @@ void remote_step() {
 int remote_last_dir() {
     return last_dir;
 }
+
+uint8_t remote_scan_index() {
+    return scan_idx;
+}
