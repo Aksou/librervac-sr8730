@@ -87,17 +87,14 @@ test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
                        charging.c bumper.c leds.c sensors.c wheels.c \
                        settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
 
-build/host/firmware_main.o: main.c | build/host
-	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -c -o $@ $<
-
-build/host/test_watchdog: tests/test_watchdog.c $(STUBS_SRC) build/host/firmware_main.o | build/host
-	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS)
-
 # ---------------------------------------------------------------------------
 # Cibles principales
 # ---------------------------------------------------------------------------
 
 .PHONY: all test lint package clean
+
+# Explicit default goal: host-only helper rules below must never shadow `all`.
+.DEFAULT_GOAL := all
 
 all: $(HEX)
 
@@ -129,6 +126,13 @@ test: $(TEST_BINS)
 
 build/host/%: tests/%.c $(STUBS_SRC) | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -o $@ $< $(STUBS_SRC) $($*_DEPS)
+
+# test_watchdog links the real main.c (renamed via -Dmain=firmware_main)
+build/host/firmware_main.o: main.c | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -c -o $@ $<
+
+build/host/test_watchdog: tests/test_watchdog.c $(STUBS_SRC) build/host/firmware_main.o | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS)
 
 # --- Lint ---
 
