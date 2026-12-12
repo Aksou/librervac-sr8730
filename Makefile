@@ -66,7 +66,7 @@ CORDLIB_SRCS := cordlib/cord_protocol.c cordlib/cord_connection.c \
 STUBS_SRC    := tests/stubs/sim_regs.c
 
 TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog \
-         test_wheels test_odometry test_sensors test_navigation test_map test_remote
+         test_wheels test_odometry test_sensors test_navigation test_map test_remote test_diag
 TEST_BINS := $(patsubst %,build/host/%,$(TESTS))
 
 # Sources firmware nécessaires par test (en plus des stubs + cordlib)
@@ -103,6 +103,9 @@ test_map_DEPS := map.c odometry.c cordlib/cord_cordlib.c \
 test_remote_DEPS := remote.c cordlib/cord_cordlib.c \
                     $(CORDLIB_SRCS) jsmn/jsmn.c
 
+# Mode diagnostic hardware (diag.c : commandes CORD pins / mux)
+test_diag_DEPS := diag.c $(CORDLIB_SRCS) jsmn/jsmn.c
+
 # test_watchdog links the real main.c (compiled with -Dmain=firmware_main)
 # to verify that step() kicks the watchdog on every iteration.
 CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c \
@@ -110,7 +113,7 @@ CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c
                        cordlib/cord_timing.c cordlib/cord_buttons.c
 test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
                        charging.c bumper.c leds.c sensors.c wheels.c \
-                       odometry.c imu.c navigation.c map.c remote.c \
+                       odometry.c imu.c navigation.c map.c remote.c diag.c \
                        settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
 
 # ---------------------------------------------------------------------------

@@ -76,6 +76,7 @@
 #include "navigation.h"
 #include "map.h"
 #include "remote.h"
+#include "diag.h"
 #include "params.h"
 #include "cordlib/cord_wheels.h"
 
@@ -183,6 +184,8 @@ int main() {
     set_callback_get_battery_temperature(&get_battery_temperature);
     set_callback_report_position(&odometry_report);
     set_callback_report_map(&map_report);
+    set_callback_report_pins(&diag_report_pins);
+    set_callback_mux_select(&diag_mux_select);
     cord_wheels_set_ticks_per_meter(WHEEL_ENCODER_TICKS_PER_REV / (2.0f * (float)M_PI * WHEEL_RADIUS));
     cord_wheels_set_wheel_gap(WHEEL_GAP);
     // Phase 3: closed-loop moves + high-level commands wired to navigation.c

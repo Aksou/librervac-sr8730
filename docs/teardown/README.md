@@ -71,6 +71,10 @@ Notes :
 
 ## Prochaines étapes matérielles
 
+0. **Banc de test sans remonter la carte** : alim 14,4 V sur le connecteur batterie
+   + port « USB » du dessus (UART CORD). Le firmware a un **mode diagnostic**
+   (`diag.c`) : `{"c":"pins"}` dumpe l'état des broches, `{"c":"mux","n":N}`
+   sélectionne chaque récepteur IR — voir `docs/audit-hardware.md`.
 1. **Repérage au multimètre** des pads WIFI (VCC/GND/RX/TX) et JTAG (MCLR/VDD/VSS/PGD2/PGC2).
 2. **Flash** : souder un header sur le **petit** port « JTAG » 2×5 (= ICSP du
    PIC32, photos 9–11), PICkit 3/4, flasher `dist/firmware.hex` après `make test`

@@ -42,3 +42,21 @@ démontage documenté (`docs/teardown/README.md`, SR8855 = même PCB) et l'audit
       RD6/RD7 (lift), RA14/RA15 (IR dock), PF7 (alim gyro).
 - [ ] Identifier le baud et le protocole exact du CruizCore R1050K sur son UART.
 - [ ] Noter ici les résultats mesurés (mettre à jour ce tableau).
+
+## Mode diagnostic (sans remonter la carte dans le robot)
+
+La carte mère peut rester **hors du châssis** pour le banc de test : il suffit de
+l'alimenter (connecteur batterie 14,4 V ou alim de labo sur les pads batterie —
+logique 3,3 V, **jamais de 5 V** sur les entrées du PIC32) et de brancher le port
+« USB » du dessus, qui est l'UART CORD du PIC32 (`PIN_CONNECTION_RX/TX`).
+Commandes CORD utiles (séparateur `0x1E`) :
+
+- `{"c":"pins"}` → deux événements `{"e":"pins",...}` (encodeurs, chute, roues
+  levées) et `{"e":"sensors",...}` (IR dock/arrière/milieu, IR télécommande `irX`,
+  bumper, adaptateur) — remplace le multimètre pour lire l'état des broches ;
+- `{"c":"mux","n":0..6}` → sélectionne le récepteur IR N du multiplexeur
+  IC_SENSORS et rapporte `x` : permet de viser chaque récepteur avec la
+  télécommande sans toucher au câblage.
+
+Implémentation : `diag.c` (`diag_report_pins`, `diag_mux_select`), commandes
+`pins`/`mux` dans `cordlib/cord_protocol.c`, tests `tests/test_diag.c`.

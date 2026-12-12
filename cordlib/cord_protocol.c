@@ -184,6 +184,24 @@ static void process_move() {
         cord_move(length);
 }
 
+// Diagnostic hardware : {"c":"mux","n":3} -> sélectionne le canal IR N
+static void process_mux() {
+    float n = -1;
+    size_t skip_to = 0;
+    size_t i;
+    for (i = 1; i < token_count; i++) {
+        if (tokens[i].start < skip_to)
+            continue;
+        if (tokens[i].type == JSMN_STRING && i + 1 < token_count) {
+            skip_to = tokens[i + 1].end;
+            if (eq(i, "n"))
+                n = parse_float(buf + tokens[i + 1].start);
+        }
+    }
+    if (n >= 0)
+        hw_mux_select((int) n);
+}
+
 static void process_command(const char *str, size_t length) {
     if (strncmp("motor", str, length) == 0)
         process_motor();
@@ -203,6 +221,10 @@ static void process_command(const char *str, size_t length) {
         hw_stop_all();     // pause == stop for now
     else if (strncmp("map", str, length) == 0)
         hw_report_map();   // Phase 4a: carte de session (map-begin/chunk/end)
+    else if (strncmp("pins", str, length) == 0)
+        hw_report_pins();  // diagnostic hardware (diag.c)
+    else if (strncmp("mux", str, length) == 0)
+        process_mux();     // diagnostic : sélection canal IR IC_SENSORS
 }
 
 #include "cord_hw.h"
