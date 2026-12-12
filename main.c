@@ -69,6 +69,12 @@
 #include "uart.h"
 #include "battery.h"
 #include "charging.h"
+#include "wheels.h"
+#include "odometry.h"
+#include "imu.h"
+#include "sensors.h"
+#include "params.h"
+#include "cordlib/cord_wheels.h"
 
 #include <stdint.h>
 #include "cord_sound.h"
@@ -82,6 +88,10 @@ void step() {
     uart_process_edges();
     charging_step();
     leds_step();
+    wheels_step();    // 2.1 encodeurs quadrature
+    odometry_step();  // 2.2 intégration de la pose
+    sensors_step();   // 2.3/2.4/2.5 capteurs de sécurité + IR dock
+    imu_step();       // 2.6 gyroscope (driver UART à venir)
 
     static uint_fast32_t dock_detect_debounce = 0;
     static bool dock_pin_state = false;
@@ -165,6 +175,8 @@ int main() {
     set_callback_get_battery_voltage(&get_battery_voltage_after_shunt);
     set_callback_get_battery_current(&get_battery_current);
     set_callback_get_battery_temperature(&get_battery_temperature);
+    set_callback_report_position(&odometry_report);
+    cord_wheels_set_ticks_per_meter(WHEEL_ENCODER_TICKS_PER_REV / (2.0f * (float)M_PI * WHEEL_RADIUS));
     cord_event_init();
     return 0;
 }

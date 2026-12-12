@@ -60,3 +60,7 @@ float hw_get_battery_temperature();
 
 void set_callback_get_version(const char* (*callback)(void));
 const char* hw_get_version();
+
+// Emits the current pose over CORD (Phase 2 odometry, command "position")
+void set_callback_report_position(void (*callback)(void));
+void hw_report_position();

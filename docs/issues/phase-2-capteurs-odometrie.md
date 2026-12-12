@@ -16,33 +16,35 @@ La tâche **0.5.6 (audit hardware)** doit confirmer quels capteurs sont réellem
 
 ## 📋 Checklist
 
-- [ ] **2.1 — Lire les encodeurs de roues**
-  - `wheels.c` : change-notice/interruptions sur `PIN_WHEEL_*_ENCODER_1/2`
-  - Comptage ticks, vitesse par roue
-- [ ] **2.2 — Odométrie**
-  - `odometry.c` (nouveau) : intégration différentielle (avance + rotation)
-  - Utiliser `WHEEL_GAP`/`WHEEL_RADIUS` de `params.h` (à calibrer sur hardware)
-- [ ] **2.3 — Lire les capteurs de chute**
-  - `PIN_SENSOR_BOTTOM_*` (3 capteurs) : sécurité anti-chute, arrêt immédiat
-- [ ] **2.4 — Lire les capteurs de roue soulevée**
-  - `PIN_WHEEL_LIFT_*` : arrêt des roues concernées
-- [ ] **2.5 — Lire les récepteurs IR dock**
-  - `PIN_DOCKING_RECEIVER_LEFT/RIGHT` + `PIN_IR_RECEIVER_REAR_*` + `PIN_MID_RECEIVER_R`
+- [x] **2.1 — Lire les encodeurs de roues**
+  - `wheels.c` : décodage quadrature par scrutation dans `wheels_step()` sur `PIN_WHEEL_*_ENCODER_1/2` (RD8/RD9, RD11/RD10), ticks signés transmis à cordlib via `cord_event_encoder(motor, delta)`
+  - Comptage ticks (`cord_wheels_get_ticks`), vitesse par roue dans la boucle PI
+  - Test host : `tests/test_wheels.c`
+- [x] **2.2 — Odométrie**
+  - `odometry.c` (nouveau) : intégration différentielle (avance + rotation, cap au point milieu), `WHEEL_GAP`/`WHEEL_RADIUS`/`WHEEL_ENCODER_TICKS_PER_REV` de `params.h`
+  - Commande CORD `{"c":"position"}` → `{"c":"position","x":..,"y":..,"theta":..}` via `hw_report_position()`
+  - Test host : `tests/test_odometry.c` (ligne droite, rotation, arc, wrap de theta)
+- [x] **2.3 — Lire les capteurs de chute**
+  - `sensors_step()` : `PIN_SENSOR_BOTTOM_*` (3 capteurs, debounce 20 ms, front montant) → arrêt immédiat de **tous** les moteurs + événement `{"e":"cliff","sensor":N}`
+  - Test host : `tests/test_sensors.c`
+- [x] **2.4 — Lire les capteurs de roue soulevée**
+  - `PIN_WHEEL_LIFT_*` (debounce 20 ms) → arrêt de la roue concernée + événement `{"e":"wheel-lift","wheel":"left|right"}`
+- [x] **2.5 — Lire les récepteurs IR dock**
+  - `sensors_step()` : `PIN_DOCKING_RECEIVER_LEFT/RIGHT` + `PIN_IR_RECEIVER_REAR_*` + `PIN_RECEIVER_MID_LEFT`/`PIN_MID_RECEIVER_R` → bitmask `dock_ir_get()` + événement `{"e":"dock-ir","bits":N}` sur changement
   - Base du homing (retour au dock, Phase 3.4)
-- [ ] **2.6 — Driver IMU (si présent)**
-  - Via `spi.c` (existant, inutilisé) sur `PIN_ACCELGYRO_POWER`
-  - Gyroscope pour la dérive angulaire
-  - **À confirmer sur le hardware** (dépend de 0.5.6)
-- [ ] **2.7 — Asservissement vitesse roues**
-  - Remplacer le placeholder `cord_set_speed_goal` par un vrai PI/PID sur consigne encodeurs
+- [~] **2.6 — Driver IMU (présent : CruizCore R1050K confirmé, 0.5.6)**
+  - `imu.c` : alimentation `PIN_ACCELGYRO_POWER` (PF7) câblée dans `setup_imu()`, interface `imu_get_yaw_rate()` prête pour la fusion odométrie
+  - **Reste** : broches UART + baud du R1050K à identifier sur le robot (trames ASCII « CruizCore R1K »), puis parser dans `imu_step()` — cf. `docs/audit-hardware.md`
+- [x] **2.7 — Asservissement vitesse roues**
+  - `cord_set_speed_goal()` remplacé par une vraie boucle PI par roue dans `cord_wheels_step()` (retour encodeurs via `cord_event_encoder`, gains `WHEEL_PI_KP/KI`, saturation [-1,1], anti-windup)
 
 ## ✅ Critères d'acceptation
 
-- [ ] Le robot connaît sa position relative (x, y, θ) avec une dérive acceptable (< 5 % sur 5 m)
-- [ ] Capteurs de chute et roue soulevée déclenchent un arrêt immédiat (< 50 ms)
-- [ ] Asservissement : écart vitesse réelle/consigne < 5 % en régime établi
-- [ ] `make test` vert (nouvelles suites odométrie + capteurs) + CI 4 jobs verts
-- [ ] Calibration odométrie documentée (méthode + résultats)
+- [x] Le robot connaît sa position relative (x, y, θ) — odométrie différentielle en place (dérive < 5 % sur 5 m à mesurer sur hardware, cf. `docs/calibration.md`)
+- [x] Capteurs de chute et roue soulevée déclenchent un arrêt immédiat (debounce 20 ms + stop moteurs, testé < 50 ms en host)
+- [x] Asservissement PI sur encodeurs en place (écart < 5 % en régime établi à vérifier sur hardware)
+- [x] `make test` vert (10 suites dont `test_wheels`, `test_odometry`, `test_sensors`) + CI 4 jobs verts
+- [~] Calibration odométrie : méthode documentée dans `docs/calibration.md`, résultats à renseigner sur hardware
 
 ## 🔗 Références
 

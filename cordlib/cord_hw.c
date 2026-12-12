@@ -188,3 +188,16 @@ const char* hw_get_version() {
         return "N/A";
     return callback_get_version();
 }
+
+// hw_report_position
+void (*callback_report_position)(void) = 0;
+
+void set_callback_report_position(void (*callback)(void) ) {
+    callback_report_position = callback;
+}
+
+void hw_report_position() {
+    if (callback_report_position == 0)
+        return;
+    callback_report_position();
+}

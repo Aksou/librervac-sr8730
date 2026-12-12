@@ -191,6 +191,8 @@ static void process_command(const char *str, size_t length) {
         process_move();
     else if (strncmp("beep", str, length) == 0)
         process_beep();
+    else if (strncmp("position", str, length) == 0)
+        hw_report_position(); // Phase 2: odometry pose
 }
 
 #include "cord_hw.h"

@@ -50,13 +50,13 @@ Prérequis de toute navigation intelligente.
 
 | # | Tâche | Détail |
 |---|-------|--------|
-| 2.1 | `[ ]` Lire les encodeurs de roues | `wheels.c` : change-notice/interruptions sur `PIN_WHEEL_*_ENCODER_1/2`, comptage ticks, vitesse par roue. |
-| 2.2 | `[ ]` Odométrie | `odometry.c` (nouveau) : intégration différentielle (avance + rotation) avec `WHEEL_GAP`/`WHEEL_RADIUS` de `params.h` (à calibrer). |
-| 2.3 | `[ ]` Lire les capteurs de chute | `PIN_SENSOR_BOTTOM_*` (3 capteurs) : sécurité anti-chute, arrêt immédiat. |
-| 2.4 | `[ ]` Lire les capteurs de roue soulevée | `PIN_WHEEL_LIFT_*` : arrêt des roues concernées. |
-| 2.5 | `[ ]` Lire les récepteurs IR dock | `PIN_DOCKING_RECEIVER_LEFT/RIGHT` + `PIN_IR_RECEIVER_REAR_*` + `PIN_MID_RECEIVER_R` : base du homing. |
-| 2.6 | `[ ]` Driver IMU (si présent) | Via `spi.c` (existant, inutilisé) sur `PIN_ACCELGYRO_POWER` : gyroscope pour la dérive angulaire. À confirmer sur le hardware. |
-| 2.7 | `[ ]` Asservissement vitesse roues | Remplacer le placeholder `cord_set_speed_goal` par un vrai PI/PID sur consigne encodeurs. |
+| 2.1 | `[x]` Lire les encodeurs de roues | `wheels.c` : décodage quadrature (scrutation dans `wheels_step()`, CN remplaçable plus tard) sur `PIN_WHEEL_*_ENCODER_1/2`, ticks signés via `cord_event_encoder`. Tests : `test_wheels.c`. |
+| 2.2 | `[x]` Odométrie | `odometry.c` (nouveau) : intégration différentielle (cap au point milieu) avec `WHEEL_GAP`/`WHEEL_RADIUS`/`WHEEL_ENCODER_TICKS_PER_REV` de `params.h` (à calibrer, `docs/calibration.md`). Commande CORD `position`. Tests : `test_odometry.c`. |
+| 2.3 | `[x]` Lire les capteurs de chute | `sensors_step()` : `PIN_SENSOR_BOTTOM_*` (debounce 20 ms) → arrêt de tous les moteurs + événement `cliff`. Tests : `test_sensors.c`. |
+| 2.4 | `[x]` Lire les capteurs de roue soulevée | `PIN_WHEEL_LIFT_*` → arrêt de la roue concernée + événement `wheel-lift`. |
+| 2.5 | `[x]` Lire les récepteurs IR dock | `dock_ir_get()` + événement `dock-ir` sur changement : base du homing (3.4). |
+| 2.6 | `[~]` Driver IMU (présent : CruizCore R1050K, 0.5.6) | `imu.c` : alim `PIN_ACCELGYRO_POWER` OK, `imu_get_yaw_rate()` interface prête. Reste : pins UART + baud à mesurer sur le robot, puis parser dans `imu_step()` et fusion dans l'odométrie. |
+| 2.7 | `[x]` Asservissement vitesse roues | Vrai PI par roue dans `cord_wheels_step()` (retour encodeurs, anti-windup, saturation) à la place du placeholder. |
 
 ## Phase 3 — Navigation intelligente (P2)
 

@@ -20,4 +20,8 @@
 
 #pragma once
 
+#include <stdint.h>
+
 void setup_sensors();
+void sensors_step(); // lit capteurs de chute / roue levée / IR dock (Phase 2)
+uint8_t dock_ir_get(); // bitmask des récepteurs IR dock actifs

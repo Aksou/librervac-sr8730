@@ -31,7 +31,9 @@ typedef enum {
     QUASI_MOTOR_LAST, ///< used to determine enum boundaries
 } cord_motor_type;
 
-void cord_event_encoder(cord_motor_type motor);
+// Called by the HAL on every quadrature tick; delta is signed (+1 forward,
+// -1 backward).
+void cord_event_encoder(cord_motor_type motor, int delta);
 void cord_event_overcurrent(cord_motor_type motor);
 
 void cord_set_motor_throttle(cord_motor_type motor, float throttle);

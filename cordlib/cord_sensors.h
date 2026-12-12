@@ -20,3 +20,11 @@
 
 #pragma once
 
+#include <stdbool.h>
+#include <stdint.h>
+
+// Safety events (Phase 2): cliff sensors, wheel lift, dock IR receivers.
+void cord_event_cliff(int sensor);          // sensor: 0=left 1=middle 2=right
+void cord_event_wheel_lift(bool left);       // true = left wheel lifted
+void cord_event_dock_ir(uint8_t bits);       // bitmask of active dock IR receivers
+

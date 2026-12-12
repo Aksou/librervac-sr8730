@@ -62,6 +62,13 @@ static void cb_toggle_interrupts(bool enable) {
     (void) enable;
 }
 
+// Phase 2: the "position" command delegates to hw_report_position()
+static int report_position_calls;
+static void cb_report_position(void) {
+    report_position_calls++;
+    cord_write_packet(60, "{\"c\":\"position\",\"x\":1,\"y\":2,\"theta\":0}");
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -109,6 +116,7 @@ static void run_tests(void) {
     set_callback_set_motor_throttle(&cb_set_motor_throttle);
     set_callback_get_time_ms(&cb_get_time_ms);
     set_callback_toggle_interrupts(&cb_toggle_interrupts);
+    set_callback_report_position(&cb_report_position);
 
     // --- motor command (regression: was compiled out on XC32) ---
     reset_all();
@@ -238,6 +246,14 @@ static void run_tests(void) {
     reset_all();
     cord_write_packet(10, "{\"c\":\"info\",\"this-is-a-very-long-packet\":1}");
     CHECK_EQ_INT(cord_connection_output_size(), 0);
+
+    // --- position command (Phase 2 odometry) ---
+    reset_all();
+    report_position_calls = 0;
+    send_packet("{\"c\":\"position\"}");
+    CHECK_EQ_INT(report_position_calls, 1);
+    read_output(out, sizeof(out));
+    CHECK(strstr(out, "\"c\":\"position\"") != NULL);
 }
 
 TEST_MAIN()

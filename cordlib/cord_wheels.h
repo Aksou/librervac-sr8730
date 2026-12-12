@@ -20,7 +20,15 @@
 
 #pragma once
 
+#include <stdint.h>
+#include "cord_motors.h"
+
 void cord_wheels_step();
+
+// Encoder tick accounting (fed by cord_event_encoder from the HAL)
+void cord_wheels_set_ticks_per_meter(float ticks_per_meter);
+int32_t cord_wheels_get_ticks(cord_motor_type motor);
+void cord_wheels_reset_ticks(void);
 
 // High-level
 float cord_get_speed_current();
