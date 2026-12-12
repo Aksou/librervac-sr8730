@@ -55,14 +55,16 @@ CPPCHECK    ?= cppcheck
 HOST_CFLAGS := -std=gnu99 -Wall -Wextra -g \
                -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare \
                -Itests/stubs -I. -Icordlib
+HOST_LDLIBS := -lm
 
 # Bibliothèque cordlib compilée sur l'hôte (pour les tests de protocole)
 CORDLIB_SRCS := cordlib/cord_protocol.c cordlib/cord_connection.c \
                 cordlib/cord_hw.c cordlib/cord_motors.c cordlib/cord_wheels.c \
-                cordlib/cord_sound.c cordlib/cord_bumper.c
+                cordlib/cord_sound.c cordlib/cord_bumper.c cordlib/cord_sensors.c
 STUBS_SRC    := tests/stubs/sim_regs.c
 
-TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog
+TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog \
+         test_wheels test_odometry test_sensors
 TEST_BINS := $(patsubst %,build/host/%,$(TESTS))
 
 # Sources firmware nécessaires par test (en plus des stubs + cordlib)
@@ -76,15 +78,22 @@ test_bumper_DEPS    := bumper.c $(CORDLIB_SRCS) jsmn/jsmn.c
 test_uart_DEPS      := uart.c cordlib/cord_hw.c cordlib/cord_connection.c \
                        cordlib/cord_sound.c cordlib/cord_protocol.c \
                        cordlib/cord_motors.c cordlib/cord_wheels.c \
-                       cordlib/cord_bumper.c jsmn/jsmn.c
+                       cordlib/cord_bumper.c cordlib/cord_sensors.c jsmn/jsmn.c
+
+# Phase 2 : encodeurs (2.1), odométrie (2.2), capteurs de sécurité (2.3/2.4/2.5)
+test_wheels_DEPS    := wheels.c $(CORDLIB_SRCS) jsmn/jsmn.c
+test_odometry_DEPS  := odometry.c $(CORDLIB_SRCS) jsmn/jsmn.c
+test_sensors_DEPS   := sensors.c charging.c battery.c motors.c leds.c \
+                       $(CORDLIB_SRCS) jsmn/jsmn.c
 
 # test_watchdog links the real main.c (compiled with -Dmain=firmware_main)
 # to verify that step() kicks the watchdog on every iteration.
 CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c \
-                       cordlib/cord_errors.c cordlib/cord_sensors.c \
+                       cordlib/cord_errors.c \
                        cordlib/cord_timing.c cordlib/cord_buttons.c
 test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
                        charging.c bumper.c leds.c sensors.c wheels.c \
+                       odometry.c imu.c \
                        settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
 
 # ---------------------------------------------------------------------------
@@ -125,14 +134,14 @@ test: $(TEST_BINS)
 	echo "ALL TESTS PASSED"
 
 build/host/%: tests/%.c $(STUBS_SRC) | build/host
-	$(CC_HOST) $(HOST_CFLAGS) -o $@ $< $(STUBS_SRC) $($*_DEPS)
+	$(CC_HOST) $(HOST_CFLAGS) -o $@ $< $(STUBS_SRC) $($*_DEPS) $(HOST_LDLIBS)
 
 # test_watchdog links the real main.c (renamed via -Dmain=firmware_main)
 build/host/firmware_main.o: main.c | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -c -o $@ $<
 
 build/host/test_watchdog: tests/test_watchdog.c $(STUBS_SRC) build/host/firmware_main.o | build/host
-	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS)
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS) $(HOST_LDLIBS)
 
 # --- Lint ---
 

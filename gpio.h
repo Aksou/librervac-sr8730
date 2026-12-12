@@ -69,6 +69,8 @@
 #define I_READBITS_LHS(name)             I_READBITS_LHS_EVAL1(PORT(name), PIN(name)) // like PORTXbits.RXY
 #define I_GETREG_EVAL(lhs, rhs)          lhs == rhs
 #define READPIN(name)                    (I_GETREG_EVAL(I_READBITS_LHS(name), ACTIVE(name))) // like PORTXbits.RXY == Z
+// Raw level read for pins whose active level is unknown (ACTIVE == ?)
+#define READPIN_RAW(name)                (I_READBITS_LHS(name))
 
 //#define mPORTBSetPinsDigitalIn(_inputs)     (TRISBSET = (unsigned int)(_inputs),  AD1PCFGSET = (unsigned int)(_inputs) )
 //if (' ## PORT(name) ## ' == 'B') { AD1PCFGbits.PCFG ## PIN(name) = 0; }

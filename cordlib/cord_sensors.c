@@ -19,3 +19,16 @@
  */
 
 #include "cord_sensors.h"
+#include "cord_protocol.h"
+
+void cord_event_cliff(int sensor) {
+    cord_write_packet(50, JSON({"e":"cliff","sensor":%d}), sensor);
+}
+
+void cord_event_wheel_lift(bool left) {
+    cord_write_packet(50, JSON({"e":"wheel-lift","wheel":"%s"}), left ? "left" : "right");
+}
+
+void cord_event_dock_ir(uint8_t bits) {
+    cord_write_packet(50, JSON({"e":"dock-ir","bits":%d}), (int) bits);
+}

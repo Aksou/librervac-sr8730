@@ -23,18 +23,6 @@
 
 float cord_motor_throttle[QUASI_MOTOR_LAST];
 
-void cord_event_encoder(cord_motor_type motor) {
-    switch (motor) {
-        case WHEEL_LEFT:
-            break;
-        case WHEEL_RIGHT:
-            break;
-        default:
-            // TODO
-            break;
-    }
-}
-
 void cord_event_overcurrent(cord_motor_type motor) {
     // TODO
 }

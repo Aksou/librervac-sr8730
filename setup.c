@@ -29,6 +29,8 @@
 #include "battery.h"
 #include "timing.h"
 #include "sensors.h"
+#include "wheels.h"
+#include "imu.h"
 
 void setup_pins() {
     DDPCONbits.JTAGEN = 0; // disable jtag
@@ -36,7 +38,8 @@ void setup_pins() {
     AD1CON1bits.ON = 1;
     //AD1PCFG = 0xFFFF;
     SYSTEMConfigPerformance(FOSC);
-    CONFIGURE_PIN(PIN_ACCELGYRO_POWER, OUTPUT);
+    CONFIGURE_PIN(PIN_SENSOR_BOTTOM_LEFT, INPUT);
+    CONFIGURE_PIN(PIN_SENSOR_BOTTOM_RIGHT, INPUT);
 
     /*
     CONFIGURE_PIN(PIN_CONNECTION_SCK, INPUT);
@@ -105,8 +108,6 @@ void setup_pins() {
         DIGPIN(PIN_LED_4, on);
      */
 
-    DIGPIN(PIN_ACCELGYRO_POWER, on);
-
     DIGPIN(PIN_BRUSH_SIDES, off);
     DIGPIN(PIN_VACUUM_ENABLE, off);
 
@@ -137,4 +138,6 @@ void setup() {
     setup_motors();
     setup_battery();
     setup_sensors();
+    setup_wheels();
+    setup_imu();
 }

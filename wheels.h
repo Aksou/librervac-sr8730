@@ -19,3 +19,6 @@
  */
 
 #pragma once
+
+void setup_wheels();
+void wheels_step();

@@ -34,12 +34,11 @@ Esprit du projet : le PIC32 dialogue avec une **carte Linux/WiFi embarquée** vi
 - Protocole CORD fonctionnel (commandes motor/move/beep, événements)
 
 ### Manquant / TODO (≈50 TODO|FIXME|XXX hors submodules)
-- **Pas de lecture des encodeurs de roues** → pas d'odométrie (`wheels.c` à remplir)
-- `cord_move`/`cord_move_arc` = placeholders (arrêt fixe 200 ms, pas de PID)
+- Phase 2 faite : encodeurs quadrature (`wheels.c` → `cord_event_encoder`), odométrie (`odometry.c`, commande CORD `position`), capteurs chute/roue levée/IR dock lus dans `sensors_step()` avec arrêts sécurité, PI vitesse roues dans `cord_wheels_step()`
+- `cord_move`/`cord_move_arc` = placeholders (arrêt fixe 200 ms, Phase 3.1)
 - Machine de modes déclarée mais inutilisée
 - **Pas de WiFi, pas de cartographie, pas de navigation intelligente, pas de persistance**
-- Capteurs IR dock L/R, capteurs de chute « bottom », roue soulevée : définis dans `pinout.h`, **non lus**
-- IMU : alimentation prévue (`PIN_ACCELGYRO_POWER`), aucun driver ; `spi.c` existe mais inutilisé
+- IMU : gyroscope **CruizCore R1050K** confirmé (0.5.6) — alim câblée (`imu.c`), driver UART à écrire (pins/baud à mesurer, `docs/audit-hardware.md`) ; `spi.c` existe mais inutilisé
 - Bugs notés : reset `ticks = 0` toutes les 5 s dans `uart.c` (« SHITTY WORKAROUND »), `UpdateCoreTimer(FOSC/1000/2)` suspect dans `timing.c`, debounce dock perfectible
 
 ## Conventions de code
@@ -74,4 +73,4 @@ Voir `docs/plan.md` pour le plan de tâches détaillé et les pistes d'implémen
 - `docs/plan.md` — plan 6 phases (0 → 0.5 → 1 → 2 → 3 → 4 → 5) jusqu'à la complétion
 - `docs/issues/` — **suivi par phase** (fichiers au format issue ; le tracker GitHub est indisponible en environnement agent, 403 sur l'API de mutation — convertir en issues réelles dès réactivation)
 
-**Prochaine phase à lancer : Phase 0.5 — Assainissement & sécurité** (watchdog, fix `beep`, séparation HAL/protocole, modernisation C11, audit capteurs hardware). Voir `docs/issues/phase-0.5-assainissement.md`.
+**Phases 0.5 et 2 faites.** Prochaine : Phase 1 (WiFi & contrôle à distance, priorité porteur) ou Phase 3 (navigation) — voir `docs/issues/` et `docs/plan.md`. Calibration odométrie : `docs/calibration.md` (constantes provisoires à mesurer sur le hardware).

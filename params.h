@@ -20,5 +20,8 @@
 
 #pragma once
 
-#define WHEEL_GAP 0.3 // TODO
-#define WHEEL_RADIUS 0.06 // TODO
+#define WHEEL_GAP 0.3 // TODO calibrer (docs/calibration.md)
+#define WHEEL_RADIUS 0.06 // TODO calibrer (docs/calibration.md)
+// Quadrature ticks per wheel revolution — à mesurer sur le hardware
+// (docs/calibration.md). Valeur bidon tant que non mesurée.
+#define WHEEL_ENCODER_TICKS_PER_REV 24 // TODO
