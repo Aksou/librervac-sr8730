@@ -62,7 +62,7 @@ CORDLIB_SRCS := cordlib/cord_protocol.c cordlib/cord_connection.c \
                 cordlib/cord_sound.c cordlib/cord_bumper.c
 STUBS_SRC    := tests/stubs/sim_regs.c
 
-TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart
+TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog
 TEST_BINS := $(patsubst %,build/host/%,$(TESTS))
 
 # Sources firmware nécessaires par test (en plus des stubs + cordlib)
@@ -77,6 +77,21 @@ test_uart_DEPS      := uart.c cordlib/cord_hw.c cordlib/cord_connection.c \
                        cordlib/cord_sound.c cordlib/cord_protocol.c \
                        cordlib/cord_motors.c cordlib/cord_wheels.c \
                        cordlib/cord_bumper.c jsmn/jsmn.c
+
+# test_watchdog links the real main.c (compiled with -Dmain=firmware_main)
+# to verify that step() kicks the watchdog on every iteration.
+CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c \
+                       cordlib/cord_errors.c cordlib/cord_sensors.c \
+                       cordlib/cord_timing.c cordlib/cord_buttons.c
+test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
+                       charging.c bumper.c leds.c sensors.c wheels.c \
+                       settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
+
+build/host/firmware_main.o: main.c | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -c -o $@ $<
+
+build/host/test_watchdog: tests/test_watchdog.c $(STUBS_SRC) build/host/firmware_main.o | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS)
 
 # ---------------------------------------------------------------------------
 # Cibles principales

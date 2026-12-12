@@ -46,3 +46,4 @@ unsigned int sim_tmr4;
 int sim_t2_int_enable;
 unsigned int sim_adc_values[16];
 int sim_int_disabled;
+unsigned int sim_wdt_clears;
