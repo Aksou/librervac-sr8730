@@ -52,7 +52,9 @@ HEX := dist/firmware.hex
 
 CC_HOST     ?= gcc
 CPPCHECK    ?= cppcheck
-HOST_CFLAGS := -std=gnu99 -Wall -Wextra -g \
+# -DTESTING : hook de cordlib/cord_init.c — cord_event_init() sort de sa boucle
+# infinie après le boot, pour laisser le host (tests, jumeau sim/) piloter.
+HOST_CFLAGS := -std=gnu99 -Wall -Wextra -g -DTESTING \
                -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare \
                -Itests/stubs -I. -Icordlib
 HOST_LDLIBS := -lm
@@ -115,7 +117,7 @@ test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
 # Cibles principales
 # ---------------------------------------------------------------------------
 
-.PHONY: all test lint package clean
+.PHONY: all test sim lint package clean
 
 # Explicit default goal: host-only helper rules below must never shadow `all`.
 .DEFAULT_GOAL := all
@@ -155,12 +157,24 @@ build/host/%: tests/%.c $(STUBS_SRC) | build/host
 build/host/test_map: tests/test_map.c $(STUBS_SRC) | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -DMAP_GRID_W=16 -DMAP_GRID_H=16 -o $@ $< $(STUBS_SRC) $(test_map_DEPS) $(HOST_LDLIBS)
 
-# test_watchdog links the real main.c (renamed via -Dmain=firmware_main)
+# test_watchdog et le jumeau numérique linkent le vrai main.c (renommé via
+# -Dmain=firmware_main). -DTESTING fait sortir cord_event_init() de sa boucle
+# infinie après le boot (hook existant de cordlib), pour laisser le host piloter.
 build/host/firmware_main.o: main.c | build/host
-	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -c -o $@ $<
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -DTESTING -c -o $@ $<
 
 build/host/test_watchdog: tests/test_watchdog.c $(STUBS_SRC) build/host/firmware_main.o | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS) $(HOST_LDLIBS)
+
+# --- Jumeau numérique (phase 5.5) : scénario E2E host contre le vrai firmware ---
+# sim/ n'est jamais compilé en cible (SRCS_TARGET ne prend que les *.c racine).
+SIM_SRCS := sim/sim_main.c sim/sim_world.c
+
+build/host/sim_e2e: $(SIM_SRCS) $(STUBS_SRC) build/host/firmware_main.o | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS) $(HOST_LDLIBS)
+
+sim: build/host/sim_e2e
+	./build/host/sim_e2e
 
 # --- Lint ---
 
