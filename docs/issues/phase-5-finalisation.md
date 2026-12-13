@@ -24,7 +24,8 @@ Livrer un firmware **fini, documenté et agréable à utiliser** : basse consomm
   - Flash, appli, protocole CORD pour développeurs
   - Guide de dépannage
 - [ ] **5.5 — CI durcie & banc de test**
-  - **Jumeau numérique (piste retenue)** : `sim/` host-only — monde virtuel (pièce, moteurs→encodeurs, bumper/chute, batterie, IR dock) + horloge virtuelle, linkant le **vrai firmware** (`main.c`, `navigation.c`, `map.c`, cordlib). Cible `make sim` + job CI `sim`, exécutable sans hardware.
+  - ✅ **Jumeau numérique livré** : `sim/` host-only — monde virtuel (pièce 5×4 m, base IR, robot différentiel : encodeurs quadrature, bumper, IR dock, détecteur de base) + horloge virtuelle, linkant le **vrai firmware** (`main.c` via `-Dmain=firmware_main -DTESTING`, cordlib, `map.c`, `navigation.c`, `remote.c`). Cible `make sim` + job CI `sim`.
+  - ✅ Scénario E2E vert : allumage IR télécommande → clean (carte 4a peuplée) → retour base IR (`docked`) → extinction IR (`MODE_SLEEPING`) — 9 checks dans `sim/sim_main.c`.
   - **Scénario de bout en bout visé** : allumage par **signal IR de la télécommande** → démarrage du nettoyage → couverture complète (carte 4a peuplée) → **retour à la base** (homing IR dock) à la fin du travail → **extinction par signal IR de la télécommande**.
   - ✅ Module `remote.c` livré (branche `vibe/remote-ir-f9afd5`) : balayage round-robin des 7 `PIN_IR_SENSOR_*` via `PIN_IC_SENSORS_X_IN`, debounce 3 lectures, événement CORD `{"e":"remote","dir":N}` + actions (mapping provisoire dans `params.h`, à calibrer : front=clean, left-left=dock, right-right=power on/off). Tests : `test_remote.c` (21 checks).
   - Job `test-flash` (smoke test sur hardware via banc de test réel, en complément du jumeau)

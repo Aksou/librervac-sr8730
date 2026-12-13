@@ -52,7 +52,9 @@ HEX := dist/firmware.hex
 
 CC_HOST     ?= gcc
 CPPCHECK    ?= cppcheck
-HOST_CFLAGS := -std=gnu99 -Wall -Wextra -g \
+# -DTESTING : hook de cordlib/cord_init.c — cord_event_init() sort de sa boucle
+# infinie après le boot, pour laisser le host (tests, jumeau sim/) piloter.
+HOST_CFLAGS := -std=gnu99 -Wall -Wextra -g -DTESTING \
                -Wno-unused-parameter -Wno-unused-variable -Wno-sign-compare \
                -Itests/stubs -I. -Icordlib
 HOST_LDLIBS := -lm
@@ -64,7 +66,7 @@ CORDLIB_SRCS := cordlib/cord_protocol.c cordlib/cord_connection.c \
 STUBS_SRC    := tests/stubs/sim_regs.c
 
 TESTS := test_motors test_battery test_charging test_protocol test_bumper test_uart test_watchdog \
-         test_wheels test_odometry test_sensors test_navigation test_map test_remote
+         test_wheels test_odometry test_sensors test_navigation test_map test_remote test_diag
 TEST_BINS := $(patsubst %,build/host/%,$(TESTS))
 
 # Sources firmware nécessaires par test (en plus des stubs + cordlib)
@@ -101,6 +103,9 @@ test_map_DEPS := map.c odometry.c cordlib/cord_cordlib.c \
 test_remote_DEPS := remote.c cordlib/cord_cordlib.c \
                     $(CORDLIB_SRCS) jsmn/jsmn.c
 
+# Mode diagnostic hardware (diag.c : commandes CORD pins / mux)
+test_diag_DEPS := diag.c $(CORDLIB_SRCS) jsmn/jsmn.c
+
 # test_watchdog links the real main.c (compiled with -Dmain=firmware_main)
 # to verify that step() kicks the watchdog on every iteration.
 CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c \
@@ -108,14 +113,14 @@ CORDLIB_ALL        := $(CORDLIB_SRCS) cordlib/cord_init.c cordlib/cord_cordlib.c
                        cordlib/cord_timing.c cordlib/cord_buttons.c
 test_watchdog_DEPS  := setup.c timing.c sound.c motors.c uart.c battery.c \
                        charging.c bumper.c leds.c sensors.c wheels.c \
-                       odometry.c imu.c navigation.c map.c remote.c \
+                       odometry.c imu.c navigation.c map.c remote.c diag.c \
                        settings.c spi.c $(CORDLIB_ALL) jsmn/jsmn.c
 
 # ---------------------------------------------------------------------------
 # Cibles principales
 # ---------------------------------------------------------------------------
 
-.PHONY: all test lint package clean
+.PHONY: all test sim lint package clean
 
 # Explicit default goal: host-only helper rules below must never shadow `all`.
 .DEFAULT_GOAL := all
@@ -155,12 +160,24 @@ build/host/%: tests/%.c $(STUBS_SRC) | build/host
 build/host/test_map: tests/test_map.c $(STUBS_SRC) | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -DMAP_GRID_W=16 -DMAP_GRID_H=16 -o $@ $< $(STUBS_SRC) $(test_map_DEPS) $(HOST_LDLIBS)
 
-# test_watchdog links the real main.c (renamed via -Dmain=firmware_main)
+# test_watchdog et le jumeau numérique linkent le vrai main.c (renommé via
+# -Dmain=firmware_main). -DTESTING fait sortir cord_event_init() de sa boucle
+# infinie après le boot (hook existant de cordlib), pour laisser le host piloter.
 build/host/firmware_main.o: main.c | build/host
-	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -c -o $@ $<
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -Dmain=firmware_main -DTESTING -c -o $@ $<
 
 build/host/test_watchdog: tests/test_watchdog.c $(STUBS_SRC) build/host/firmware_main.o | build/host
 	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS) $(HOST_LDLIBS)
+
+# --- Jumeau numérique (phase 5.5) : scénario E2E host contre le vrai firmware ---
+# sim/ n'est jamais compilé en cible (SRCS_TARGET ne prend que les *.c racine).
+SIM_SRCS := sim/sim_main.c sim/sim_world.c
+
+build/host/sim_e2e: $(SIM_SRCS) $(STUBS_SRC) build/host/firmware_main.o | build/host
+	$(CC_HOST) $(HOST_CFLAGS) -Wno-unknown-pragmas -o $@ $^ $(test_watchdog_DEPS) $(HOST_LDLIBS)
+
+sim: build/host/sim_e2e
+	./build/host/sim_e2e
 
 # --- Lint ---
 

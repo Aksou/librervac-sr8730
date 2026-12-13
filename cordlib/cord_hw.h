@@ -81,3 +81,10 @@ void hw_stop_all();
 // Phase 4a: dump de la carte de session sur CORD (commande "map")
 void set_callback_report_map(void (*callback)(void));
 void hw_report_map();
+
+// Diagnostic hardware (diag.c) : dump des pins (commande "pins") et
+// sélection du multiplexeur IR (commande {"c":"mux","n":N})
+void set_callback_report_pins(void (*callback)(void));
+void hw_report_pins();
+void set_callback_mux_select(void (*callback)(int));
+void hw_mux_select(int n);

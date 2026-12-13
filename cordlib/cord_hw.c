@@ -266,3 +266,29 @@ void hw_report_map() {
         return;
     callback_report_map();
 }
+
+// hw_report_pins
+void (*callback_report_pins)(void) = 0;
+
+void set_callback_report_pins(void (*callback)(void) ) {
+    callback_report_pins = callback;
+}
+
+void hw_report_pins() {
+    if (callback_report_pins == 0)
+        return;
+    callback_report_pins();
+}
+
+// hw_mux_select
+void (*callback_mux_select)(int) = 0;
+
+void set_callback_mux_select(void (*callback)(int) ) {
+    callback_mux_select = callback;
+}
+
+void hw_mux_select(int n) {
+    if (callback_mux_select == 0)
+        return;
+    callback_mux_select(n);
+}

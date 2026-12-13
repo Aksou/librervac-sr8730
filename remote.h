@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <stdint.h>
+
 // Télécommande IR : les 7 récepteurs PIN_IR_SENSOR_* (mulpinout.h) sont
 // multiplexés sur PIN_IC_SENSORS_X_IN. remote_step() balaie un récepteur
 // par itération, débounce, puis dispatch l'action associée à la direction
@@ -41,3 +43,6 @@ void remote_step();
 
 // Dernière direction détectée (événement émis), -1 si aucune
 int remote_last_dir();
+
+// Index du récepteur en cours de balayage (hook pour le jumeau numérique sim/)
+uint8_t remote_scan_index();
