@@ -12,17 +12,17 @@ Livrer un firmware **fini, documenté et agréable à utiliser** : basse consomm
 
 ## 📋 Checklist
 
-- [ ] **5.1 — Mode basse consommation**
-  - `MODE_SLEEPING` : périphériques arrêtés, réveil sur bouton/événement
-  - Consommation en veille < 1 mA (à mesurer)
+- [x] **5.1 — Mode basse consommation**
+  - `power.c` : veille coupe Timer3 (PWM) + ADC10, réveille et réouvre au exit ; événements `{"e":"sleep"}`/`{"e":"wake"}` ; réveil par power IR (`remote.c`) ou front de détection de base
+  - Tests : `test_power.c` (14 checks) ; scénario E2E du jumeau vérifie `sleep`
+  - ⏳ Reste : mesurer la conso en veille < 1 mA au banc hardware
 - [ ] **5.2 — Calibration assistée**
   - Procédure guidée (encodeurs, batterie, boussole) via CORD
   - Stockage en NVM (voir Phase 4.2)
 - [ ] **5.3 — Télémétrie complète**
   - Batterie, capteurs, position, carte — flux périodique vers l'appli
-- [ ] **5.4 — Documentation utilisateur**
-  - Flash, appli, protocole CORD pour développeurs
-  - Guide de dépannage
+- [x] **5.4 — Documentation utilisateur**
+  - `docs/user-guide.md` : mise en route, flash ICSP (pads 2×5, pas le 2×8), protocole CORD (commandes + événements), télécommande IR, diagnostic `pins`/`mux`, banc de test hors châssis, guide de dépannage ; lié depuis le README
 - [ ] **5.5 — CI durcie & banc de test**
   - ✅ **Jumeau numérique livré** : `sim/` host-only — monde virtuel (pièce 5×4 m, base IR, robot différentiel : encodeurs quadrature, bumper, IR dock, détecteur de base) + horloge virtuelle, linkant le **vrai firmware** (`main.c` via `-Dmain=firmware_main -DTESTING`, cordlib, `map.c`, `navigation.c`, `remote.c`). Cible `make sim` + job CI `sim`.
   - ✅ Scénario E2E vert : allumage IR télécommande → clean (carte 4a peuplée) → retour base IR (`docked`) → extinction IR (`MODE_SLEEPING`) — 9 checks dans `sim/sim_main.c`.
@@ -35,7 +35,7 @@ Livrer un firmware **fini, documenté et agréable à utiliser** : basse consomm
 
 - [ ] Autonomie batterie documentée (temps de nettoyage réel)
 - [ ] Procédure de calibration réalisable par un utilisateur non-développeur
-- [ ] Documentation à jour (README + `docs/`)
+- [x] Documentation à jour (README + `docs/`, guide utilisateur `docs/user-guide.md`)
 - [ ] CI 4 jobs verts + job `sim` vert (scénario clean complet dans le jumeau numérique) + smoke test hardware
 - [ ] Release v1.0 taguée
 
