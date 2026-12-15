@@ -77,6 +77,7 @@
 #include "map.h"
 #include "remote.h"
 #include "diag.h"
+#include "power.h"
 #include "params.h"
 #include "cordlib/cord_wheels.h"
 
@@ -99,6 +100,7 @@ void step() {
     imu_step();       // 2.6 gyroscope (driver UART à venir)
     navigation_step(); // Phase 3: navigation (asservissement, couverture, homing)
     remote_step();     // télécommande IR (scénario E2E du jumeau, phase 5.5)
+    power_step();      // 5.1 veille : entrée/sortie de MODE_SLEEPING
 
     static uint_fast32_t dock_detect_debounce = 0;
     static bool dock_pin_state = false;

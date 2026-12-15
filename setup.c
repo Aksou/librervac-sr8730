@@ -32,6 +32,7 @@
 #include "wheels.h"
 #include "imu.h"
 #include "remote.h"
+#include "power.h"
 
 void setup_pins() {
     DDPCONbits.JTAGEN = 0; // disable jtag
@@ -142,4 +143,5 @@ void setup() {
     setup_wheels();
     setup_imu();
     remote_setup();
+    power_setup();
 }

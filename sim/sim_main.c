@@ -142,9 +142,10 @@ static void run_tests(void) {
                     + (SIM_DOCK_Y - sim_y) * (SIM_DOCK_Y - sim_y));
     CHECK(dist_dock < 0.3f);
 
-    // 4. extinction par signal IR de la télécommande
+    // 4. extinction par signal IR de la télécommande -> veille (5.1)
     press_remote(REMOTE_ACT_POWER);
     CHECK_EQ_INT(cord_mode, MODE_SLEEPING);
+    CHECK(strstr(cord_log, "\"e\":\"sleep\"") != NULL);
 }
 
 TEST_MAIN()

@@ -103,6 +103,9 @@ Voir [`docs/plan.md`](docs/plan.md) pour le plan complet jusqu'à la
 complétion du projet : WiFi, cartographie permanente, navigation
 intelligente.
 
+**Utilisateur** : voir le [guide utilisateur](docs/user-guide.md) (flash ICSP,
+protocole CORD, télécommande IR, diagnostic `pins`/`mux`, dépannage).
+
 Voir [`AGENTS.md`](AGENTS.md) pour les instructions de développement.
 
 ## Licence

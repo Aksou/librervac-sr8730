@@ -92,10 +92,10 @@ Reportée à l'arrivée du co-processeur (piste A) ou d'une EEPROM externe (pist
 
 | # | Tâche | Détail |
 |---|-------|--------|
-| 5.1 | `[ ]` Mode basse consommation | `MODE_SLEEPING` : périphériques arrêtés, réveil sur bouton/événement. |
+| 5.1 | `[x]` Mode basse consommation | `power.c` : entrée en `MODE_SLEEPING` coupe PWM (Timer3) + ADC, événements `sleep`/`wake`, réveil sur power IR / front de détection base. Conso < 1 mA à mesurer au banc. Tests : `test_power.c`. |
 | 5.2 | `[ ]` Calibration assistée | Procédure guidée (encodeurs, batterie, boussole) via CORD, stockée en NVM. |
 | 5.3 | `[ ]` Télémétrie complète | Batterie, capteurs, position, carte — flux périodique vers l'appli. |
-| 5.4 | `[ ]` Documentation utilisateur | Flash, appli, protocole CORD pour développeurs. |
+| 5.4 | `[x]` Documentation utilisateur | `docs/user-guide.md` : flash ICSP, protocole CORD (commandes/événements), télécommande IR, diagnostic `pins`/`mux`, dépannage ; lié depuis le README. |
 | 5.5 | `[~]` CI durcie & banc de test | **Jumeau numérique livré** `sim/` (host : monde virtuel + horloge virtuelle, vrai firmware linké) — `make sim` + job CI `sim` : scénario E2E vert (allumage IR télécommande → clean (carte 4a) → retour base → extinction IR). Reste : job `test-flash` hardware + badge de couverture dans le README. |
 
 ---
